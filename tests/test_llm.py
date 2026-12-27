@@ -56,6 +56,19 @@ def test_a_wrong_emirate_is_caught_by_our_own_list(fake_model):
     assert "place_differs" in codes(make_draft(MESSAGE, MONDAY, settings, client))
 
 
+def test_a_place_the_model_missed_comes_from_our_list(fake_model):
+    settings, client, _ = fake_model({**GOOD, "emirate": None})
+    draft = make_draft("100 bags opc cement, Al Ain", MONDAY, settings, client)
+    assert draft.inquiry.emirate == "Abu Dhabi" and "place_filled" in codes(draft) and not draft.questions
+
+
+def test_the_model_is_told_what_buyers_call_things(fake_model):
+    settings, client, seen = fake_model(GOOD)
+    make_draft(MESSAGE, MONDAY, settings, client)
+    prompt = seen[0]["messages"][1]["content"]
+    assert "غراء سيراميك" in prompt and "sariya" in prompt and "TAD-C2-20" in prompt
+
+
 def test_a_busy_endpoint_is_tried_again(fake_model):
     settings, client, seen = fake_model(httpx.Response(429, json={"error": {"message": "slow down"}}), GOOD)
     assert make_draft(MESSAGE, MONDAY, settings, client).read_by == "fake-model" and len(seen) == 2

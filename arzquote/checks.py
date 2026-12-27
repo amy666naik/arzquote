@@ -82,10 +82,14 @@ def check_nothing_missed(message: str, received: date, inquiry: Inquiry) -> list
 
 
 def check_place(message: str, inquiry: Inquiry) -> list[Flag]:
-    """The delivery fee depends on the emirate, so compare the reader's answer with our own list of places."""
+    """The delivery fee depends on the emirate, so compare the reader's answer with our own list of places, and fill it
+    in from the list when the reader gave none."""
     listed, _ = extract_rules.take_place(normalise(message))
-    if not inquiry.emirate or listed == inquiry.emirate:
+    if listed == inquiry.emirate:
         return []
+    if inquiry.emirate is None:
+        inquiry.emirate = listed
+        return [Flag(code="place_filled", level="note", text=f"{listed} comes from our list of places. The reader gave none.")]
     if listed:
         return [Flag(code="place_differs", level="check",
                      text=f"The reader says {inquiry.emirate}, but our list of places says {listed}.")]

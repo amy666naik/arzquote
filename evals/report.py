@@ -34,8 +34,8 @@ def table() -> str:
                         f"{cell(lang['ar'])} | {cell(lang['hi'])} | {r['overall']['wrong_but_not_flagged']} |")
     for r in [r for r in saved if r["reader"] != "rules" and r["split"] == "test"]:
         speed, tokens = r["speed"], r["tokens_per_message"]
-        rows += ["", f"`{r['reader']}` took {speed['p50_ms'] / 1000:.1f} seconds on a typical message and used about "
-                     f"{tokens['in']:,} tokens in and {tokens['out']:,} out."]
+        used = f" and used about {tokens['in']:,} tokens in and {tokens['out']:,} out" if tokens["in"] else ""
+        rows += ["", f"`{r['reader']}` took {speed['p50_ms'] / 1000:.1f} seconds on a typical message{used}."]
     labels = [json.loads(line) for line in (DATA / "golden.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
     checked = sum(r["checked"] for r in labels)
     if checked:

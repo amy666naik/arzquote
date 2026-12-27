@@ -129,11 +129,11 @@ def list_models(settings: Settings) -> list[str]:
     return sorted(m["id"].removeprefix("models/") for m in answer.json()["data"])
 
 
-def run(split: str, settings: Settings | None, per_minute: int) -> dict:
+def run(split: str, settings: Settings | None, per_minute: int, client: httpx.Client | None = None) -> dict:
     scored = []
     for row in load(split):
         start = time.monotonic()
-        draft = make_draft(row["text"], date.fromisoformat(row["received"]), settings, use_cache=True)
+        draft = make_draft(row["text"], date.fromisoformat(row["received"]), settings, client, use_cache=True)
         scored.append(score(row, draft))
         if settings:
             failure = next((f.text for f in draft.flags if f.code == "fallback"), None)
@@ -159,12 +159,29 @@ def run(split: str, settings: Settings | None, per_minute: int) -> dict:
 def show(result: dict) -> None:
     print(f"\n{result['reader']} on the {result['split']} messages")
     print(f"{'':12}{'messages':>9}{'all right':>11}{'items F1':>10}{'quantity':>10}{'unflagged':>11}{'ignored':>9}{'false alarm':>13}")
-    for name, s in [("all", result["overall"]), *result["by_language"].items()]:
+    for name, s in [("all", result["overall"]), *((k, v) for k, v in result["by_language"].items() if v["messages"])]:
         print(f"{name:12}{s['messages']:>9}{s['whole_message_right']:>5} ({s['whole_message_pct']:.0f}%){s['item_f1']:>10}"
-              f"{s['quantity_pct']:>9}%{s['wrong_but_not_flagged']:>11}{s['requests_ignored']:>9}{s['false_alarms']:>13}")
+              f"{s['quantity_pct'] or 0:>9}%{s['wrong_but_not_flagged']:>11}{s['requests_ignored']:>9}{s['false_alarms']:>13}")
     print("fields:", ", ".join(f"{k} {v}%" for k, v in result["overall"]["field_pct"].items()))
     for m in result["mistakes"]:
         print(f"  {m['id']}: {'; '.join(m['misses'])}")
+
+
+def finish(result: dict, check: bool = False) -> int:
+    """Show a result, then save it, or compare it with the saved one."""
+    show(result)
+    path = RESULTS / f"{re.sub(r'[^a-z0-9.]+', '-', result['reader'].lower())}_{result['split']}.json"     # one file per model
+    if check:
+        same = path.exists() and json.loads(path.read_text(encoding="utf-8")) == json.loads(json.dumps(result))
+        print("\nSaved result matches." if same else "\nThe saved result is out of date. Run this again without --check.")
+        return 0 if same else 1
+    if result.get("model_unavailable"):
+        print(f"\nNot saved: the model did not answer {result['model_unavailable']} messages, so the rules reader stood in. "
+              "Run the same command again later; finished messages are cached.")
+        return 1
+    path.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"\nSaved to {path}")
+    return 0
 
 
 def main() -> int:
@@ -195,19 +212,7 @@ def main() -> int:
     except ModelDidNotAnswer as error:
         print(f"Stopped at the first message. {error}\nTo see which models your key can use: python -m evals.run --models")
         return 1
-    show(result)
-    path = RESULTS / f"{re.sub(r'[^a-z0-9.]+', '-', result['reader'].lower())}_{args.split}.json"     # one file per model
-    if args.check:
-        same = path.exists() and json.loads(path.read_text(encoding="utf-8")) == json.loads(json.dumps(result))
-        print("\nSaved result matches." if same else "\nThe saved result is out of date. Run this again without --check.")
-        return 0 if same else 1
-    if settings and result["model_unavailable"]:
-        print(f"\nNot saved: the model did not answer {result['model_unavailable']} messages, so the rules reader stood in. "
-              "Run the same command again later; finished messages are cached.")
-        return 1
-    path.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"\nSaved to {path}")
-    return 0
+    return finish(result, args.check)
 
 
 if __name__ == "__main__":

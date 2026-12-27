@@ -15,7 +15,7 @@ from datetime import date, timedelta
 import httpx
 from pydantic import ValidationError
 
-from .catalog import products
+from .catalog import families, products
 from .env import ROOT
 from .models import Inquiry
 
@@ -76,7 +76,8 @@ class LLMError(RuntimeError):
 
 
 def prompt(message: str, received: date) -> list[dict]:
-    items = "\n".join(f"{p.sku}: {p.name['en']}" for p in products().values())
+    items = "\n".join(f"{f.name['en']} (buyers also say: {', '.join(f.aliases)})\n"
+                      + "\n".join(f"  {p.sku}: {p.name['en']}" for p in f.products) for f in families().values())
     days = "\n".join(f"{(received + timedelta(days=n)):%A %Y-%m-%d}" + (" (today)" if n == 0 else "") for n in range(15))
     user = f"Catalogue:\n{items}\n\nCalendar:\n{days}\n\n<message>\n{message}\n</message>"
     return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
