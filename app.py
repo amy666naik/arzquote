@@ -60,11 +60,11 @@ def session() -> str:
 
 
 def choose_business() -> business.Business:
-    """The example customer being quoted for. The Desk and Business case pages share the choice."""
+    """The example company being quoted for. The Desk and Business case pages share the choice."""
     keys = business.every()
     if st.session_state.get("business") not in keys:
         st.session_state.business = keys[0]
-    key = st.selectbox("Example customer", keys, index=keys.index(st.session_state.business), format_func=lambda k: business.load(k).label)
+    key = st.selectbox("Example company", keys, index=keys.index(st.session_state.business), format_func=lambda k: business.load(k).label)
     if key != st.session_state.business:
         st.session_state.business = key
         for name in ("current", "last_choice", "message"):
@@ -185,7 +185,7 @@ def log() -> None:
     st.write(f"{len(rows)} drafts, {len(approved)} approved" + (f", {unedited} of them without an edit." if approved else "."))
     table = [{
         "No.": r["id"],
-        "Customer": business.load(r["business"]).label,
+        "Company": business.load(r["business"]).label,
         "Status": "Approved" if r["decision"] == "approved" else "Waiting",
         "Message": r["message"].replace("\n", " "),
         "Language": LANGUAGE[r["language"]],
@@ -228,7 +228,7 @@ def cell(result: dict | None) -> str:
 
 def business_case() -> None:
     st.header("Business case", anchor=False)
-    st.write("Every number here is an assumption about a made-up company. In a real project each one comes from the customer.")
+    st.write("Every number here is an assumption about a made-up company. In a real project each one comes from the company.")
     left, right = st.columns([5, 7], gap="large")
     with left:
         shop = choose_business()

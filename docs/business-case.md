@@ -1,4 +1,6 @@
-# Business case and pilot
+# Business case and pilot: one company worked through
+
+Company: Marsa Dune Building Materials, Dubai
 
 **The ask: a four-week pilot with one sales coordinator.** Everything below is an assumption about a made-up trader. With a real customer, every number comes from them. You can change them all on the app's Business case page.
 

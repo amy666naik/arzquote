@@ -1,4 +1,4 @@
-"""Prices. Plain arithmetic on the rules in the customer's business.json; no model output reaches this file except
+"""Prices. Plain arithmetic on the rules in the company's business.json; no model output reaches this file except
 a SKU and a quantity, and both have been checked by then."""
 
 from __future__ import annotations

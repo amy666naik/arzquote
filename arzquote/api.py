@@ -24,7 +24,7 @@ from .models import Draft
 from .pipeline import make_draft
 
 load_env()
-app = FastAPI(title="ArzQuote", version=__version__, description="Turns a buyer's message into a checked quote draft. "
+app = FastAPI(title="ArzQuote", version=__version__, description="Turns messy customer messages into checked quotes. "
                                                                  "Nothing is sent to a buyer from here.")
 
 

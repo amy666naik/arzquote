@@ -32,7 +32,7 @@ def test_a_gst_number_is_read_and_checked():
     assert inquiry.tax_id == "29ABCDE1234F1Z5" and inquiry.company == "Blue Kettle Software Pvt Ltd"
 
 
-def test_the_model_hears_about_this_customer_only():
+def test_the_model_hears_about_this_company_only():
     with use(IT):
         fields, text = schema()["properties"], str(prompt("hello", MONDAY))
     assert "city" in fields and "gstin" in fields and "emirate" not in fields

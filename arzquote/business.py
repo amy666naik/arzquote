@@ -1,5 +1,5 @@
-"""Who we are quoting for. Everything that differs from one customer to the next lives in data/<business>/, so a new
-customer means new data files, not new code."""
+"""The company we are quoting for. Everything that differs from one company to the next lives in data/<business>/, so a
+new company means new data files, not new code."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ class Business:
     currency: dict
     utc_offset_hours: float
     tax: dict
-    zone_word: str                     # what this customer calls a delivery area: emirate, city
+    zone_word: str                     # what this company calls a delivery area: emirate, city
     zones: dict[str, dict[str, str]]
     place_example: str
     pricing: dict
@@ -64,7 +64,7 @@ class Business:
         return f"{name} {(Decimal(self.tax['rate']) * 100).normalize():f}%"
 
     def cash(self, value: Decimal, lang: str = "en", decimals: int = 2) -> str:
-        """Money the way this customer writes it: AED 1,250.00, 1,250.00 درهم or ₹1,25,000.00."""
+        """Money the way this company writes it: AED 1,250.00, 1,250.00 درهم or ₹1,25,000.00."""
         number = self.grouped(value, decimals)
         suffix = self.currency.get(f"suffix_{lang}")
         return f"{number}{suffix}" if suffix else f"{self.currency['prefix']}{number}"

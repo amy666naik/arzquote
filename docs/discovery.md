@@ -1,4 +1,6 @@
-# Discovery notes: Marsa Dune Building Materials
+# Discovery notes: one company worked through
+
+Company: Marsa Dune Building Materials, Dubai
 
 Marsa Dune is made up, and so are its answers. These are the questions I would ask a real trader on a first call, and what each answer changed in the design.
 

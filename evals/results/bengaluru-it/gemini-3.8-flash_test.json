@@ -1,0 +1,101 @@
+{
+ "business": "bengaluru-it",
+ "reader": "gemini-3.8-flash",
+ "split": "test",
+ "overall": {
+  "messages": 12,
+  "whole_message_right": 12,
+  "whole_message_pct": 100.0,
+  "intent_pct": 100.0,
+  "item_f1": 100.0,
+  "quantity_pct": 100.0,
+  "field_pct": {
+   "language": 100.0,
+   "zone": 100.0,
+   "pickup": 100.0,
+   "needed_by": 100.0,
+   "payment": 100.0,
+   "company": 100.0,
+   "tax_id": 100.0
+  },
+  "wrong_but_not_flagged": 0,
+  "requests_ignored": 0,
+  "false_alarms": 0,
+  "invented_values_removed": 0
+ },
+ "by_language": {
+  "en": {
+   "messages": 6,
+   "whole_message_right": 6,
+   "whole_message_pct": 100.0,
+   "intent_pct": 100.0,
+   "item_f1": 100.0,
+   "quantity_pct": 100.0,
+   "field_pct": {
+    "language": 100.0,
+    "zone": 100.0,
+    "pickup": 100.0,
+    "needed_by": 100.0,
+    "payment": 100.0,
+    "company": 100.0,
+    "tax_id": 100.0
+   },
+   "wrong_but_not_flagged": 0,
+   "requests_ignored": 0,
+   "false_alarms": 0,
+   "invented_values_removed": 0
+  },
+  "ar": {
+   "messages": 0,
+   "whole_message_right": 0,
+   "whole_message_pct": null,
+   "intent_pct": null,
+   "item_f1": 0.0,
+   "quantity_pct": null,
+   "field_pct": {
+    "language": null,
+    "zone": null,
+    "pickup": null,
+    "needed_by": null,
+    "payment": null,
+    "company": null,
+    "tax_id": null
+   },
+   "wrong_but_not_flagged": 0,
+   "requests_ignored": 0,
+   "false_alarms": 0,
+   "invented_values_removed": 0
+  },
+  "hi": {
+   "messages": 6,
+   "whole_message_right": 6,
+   "whole_message_pct": 100.0,
+   "intent_pct": 100.0,
+   "item_f1": 100.0,
+   "quantity_pct": 100.0,
+   "field_pct": {
+    "language": 100.0,
+    "zone": 100.0,
+    "pickup": 100.0,
+    "needed_by": 100.0,
+    "payment": 100.0,
+    "company": 100.0,
+    "tax_id": 100.0
+   },
+   "wrong_but_not_flagged": 0,
+   "requests_ignored": 0,
+   "false_alarms": 0,
+   "invented_values_removed": 0
+  }
+ },
+ "model_unavailable": 0,
+ "speed": {
+  "p50_ms": 3944,
+  "slowest_ms": 5286
+ },
+ "tokens_per_message": {
+  "in": 0,
+  "out": 0
+ },
+ "mistakes": []
+}

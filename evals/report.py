@@ -32,7 +32,7 @@ def tables() -> str:
     saved = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(RESULTS.glob("*/*.json"))]
     saved = {(r["business"], r["split"], r["reader"]): r for r in saved if r["split"] in SETS}
     readers = sorted({reader for *_, reader in saved}, key=lambda name: (name != "rules", name))
-    out = [row("Customer", "Messages", *map(called, readers)), row(*["---"] * (2 + len(readers)))]
+    out = [row("Company", "Messages", *map(called, readers)), row(*["---"] * (2 + len(readers)))]
     for business in every():
         for split, name in SETS.items():
             results = [saved.get((business, split, reader)) for reader in readers]
@@ -49,9 +49,13 @@ def tables() -> str:
 
     silent = ", ".join(f"{called(reader)} {sum(r['overall']['wrong_but_not_flagged'] for (_, _, who), r in saved.items() if who == reader)}" for reader in readers)
     out += ["", f"Wrong product or quantity with no warning to staff: {silent}."]
-    speeds = {who: r["speed"]["p50_ms"] for (_, split, who), r in reversed(saved.items()) if split == "test" and "speed" in r}
+    speeds = {}
+    for reader in readers:                                   # the median of each set, averaged over all the messages
+        timed = [(r["speed"]["p50_ms"], r["overall"]["messages"]) for (_, _, who), r in saved.items() if who == reader and "speed" in r]
+        if timed:
+            speeds[reader] = sum(ms * n for ms, n in timed) / sum(n for _, n in timed) / 1000
     if speeds:
-        out += ["", "Typical time for one message: " + ", ".join(f"{called(who)} {ms / 1000:.1f} seconds" for who, ms in sorted(speeds.items())) + "."]
+        out += ["", "Typical time for one message: " + ", ".join(f"{called(who)} {seconds:.1f} seconds" for who, seconds in speeds.items()) + "."]
     labels = [json.loads(line) for b in every() for line in (DATA / b / "golden.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
     checked = sum(r["checked"] for r in labels)
     if checked:

@@ -1,0 +1,136 @@
+{
+ "business": "bengaluru-it",
+ "reader": "gemini-3.5-flash-lite",
+ "split": "hard",
+ "overall": {
+  "messages": 12,
+  "whole_message_right": 8,
+  "whole_message_pct": 66.7,
+  "intent_pct": 91.7,
+  "item_f1": 93.0,
+  "quantity_pct": 90.9,
+  "field_pct": {
+   "language": 91.7,
+   "zone": 100.0,
+   "pickup": 91.7,
+   "needed_by": 100.0,
+   "payment": 100.0,
+   "company": 100.0,
+   "tax_id": 100.0
+  },
+  "wrong_but_not_flagged": 1,
+  "requests_ignored": 1,
+  "false_alarms": 2,
+  "invented_values_removed": 0
+ },
+ "by_language": {
+  "en": {
+   "messages": 6,
+   "whole_message_right": 5,
+   "whole_message_pct": 83.3,
+   "intent_pct": 100.0,
+   "item_f1": 90.9,
+   "quantity_pct": 90.9,
+   "field_pct": {
+    "language": 100.0,
+    "zone": 100.0,
+    "pickup": 100.0,
+    "needed_by": 100.0,
+    "payment": 100.0,
+    "company": 100.0,
+    "tax_id": 100.0
+   },
+   "wrong_but_not_flagged": 1,
+   "requests_ignored": 0,
+   "false_alarms": 1,
+   "invented_values_removed": 0
+  },
+  "ar": {
+   "messages": 0,
+   "whole_message_right": 0,
+   "whole_message_pct": null,
+   "intent_pct": null,
+   "item_f1": 0.0,
+   "quantity_pct": null,
+   "field_pct": {
+    "language": null,
+    "zone": null,
+    "pickup": null,
+    "needed_by": null,
+    "payment": null,
+    "company": null,
+    "tax_id": null
+   },
+   "wrong_but_not_flagged": 0,
+   "requests_ignored": 0,
+   "false_alarms": 0,
+   "invented_values_removed": 0
+  },
+  "hi": {
+   "messages": 6,
+   "whole_message_right": 3,
+   "whole_message_pct": 50.0,
+   "intent_pct": 83.3,
+   "item_f1": 95.2,
+   "quantity_pct": 90.9,
+   "field_pct": {
+    "language": 83.3,
+    "zone": 100.0,
+    "pickup": 83.3,
+    "needed_by": 100.0,
+    "payment": 100.0,
+    "company": 100.0,
+    "tax_id": 100.0
+   },
+   "wrong_but_not_flagged": 0,
+   "requests_ignored": 1,
+   "false_alarms": 1,
+   "invented_values_removed": 0
+  }
+ },
+ "model_unavailable": 0,
+ "speed": {
+  "p50_ms": 774,
+  "slowest_ms": 868
+ },
+ "tokens_per_message": {
+  "in": 0,
+  "out": 0
+ },
+ "mistakes": [
+  {
+   "id": "en-b07",
+   "text": "hi need 15 kyboards wirless n 15 mouse same type, kormangala",
+   "misses": [
+    "missed MSE-WLS",
+    "added MSE-USB/MSE-WLS"
+   ],
+   "flagged": false
+  },
+  {
+   "id": "hi-b08",
+   "text": "pehle wale order me keyboard 10 se badha ke 25 kar do, wired hi chahiye",
+   "misses": [
+    "missed KBD-USB",
+    "read as 'other'"
+   ],
+   "flagged": false
+  },
+  {
+   "id": "hi-b11",
+   "text": "dhai sau cat6 cable, sau hdmi. Peenya godown pe. paisa 60 din baad",
+   "misses": [
+    "pickup: read True, should be False"
+   ],
+   "flagged": false
+  },
+  {
+   "id": "hi-b12",
+   "text": "بھائی ۱۵ وائرلیس کی بورڈ اور ۱۵ وائرلیس ماؤس چاہیے، پونے بھیجنا ہے",
+   "misses": [
+    "language: read ar, should be hi"
+   ],
+   "flagged": false
+  }
+ ]
+}

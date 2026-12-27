@@ -25,6 +25,8 @@ jobs:
         run: pytest -q
       - name: The published scores still match the code
         run: |
-          python -m evals.run --split test --check
-          python -m evals.run --split hard --check
+          for company in dubai-building bengaluru-it; do
+            python -m evals.run --business $company --split test --check
+            python -m evals.run --business $company --split hard --check
+          done
           python -m evals.report --check

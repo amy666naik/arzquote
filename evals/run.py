@@ -7,7 +7,7 @@
     python -m evals.run --models                 list the models your key can use
     python -m evals.run --check                  fail if the saved result no longer matches the code
 
-Add --business NAME to score another customer. NAME is a folder in data/.
+Add --business NAME to score another company. NAME is a folder in data/.
 """
 
 from __future__ import annotations
@@ -192,7 +192,7 @@ def finish(result: dict, check: bool = False) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--reader", choices=("rules", "llm"), default="rules")
-    parser.add_argument("--business", choices=every(), default=DEFAULT, help="which customer to score")
+    parser.add_argument("--business", choices=every(), default=DEFAULT, help="which company to score")
     parser.add_argument("--split", choices=("dev", "test", "hard"), default="test")
     parser.add_argument("--per-minute", type=int, default=10, help="most model calls per minute, for free-tier limits")
     parser.add_argument("--models", action="store_true", help="list the models your key can use, then stop")

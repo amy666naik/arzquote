@@ -8,7 +8,7 @@ from arzquote.extract_llm import prompt, schema
 from .conftest import MONDAY
 
 
-def test_money_is_written_the_way_the_customer_writes_it():
+def test_money_is_written_the_way_the_company_writes_it():
     dubai = business.load("dubai-building")
     assert dubai.cash(D("125000")) == "AED 125,000.00" and dubai.cash(D("1250"), "ar") == "1,250.00 درهم"
 

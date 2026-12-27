@@ -1,7 +1,7 @@
 [project]
 name = "arzquote"
 version = "0.1.0"
-description = "Turns a buyer's price request in Arabic, English or Hinglish into a checked quote"
+description = "Turns messy customer messages in three languages into checked quotes"
 requires-python = ">=3.12"
 
 [tool.pytest.ini_options]

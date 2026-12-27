@@ -76,7 +76,7 @@ class LLMError(RuntimeError):
 
 
 def schema() -> dict:
-    """The JSON the model must return, in this customer's own words: "emirate" and "trn" in the UAE, "city" in India."""
+    """The JSON the model must return, in this company's own words: "emirate" and "trn" in the UAE, "city" in India."""
     b = current()
     shape = Inquiry.model_json_schema()
     text = {"anyOf": [{"type": "string"}, {"type": "null"}], "default": None}

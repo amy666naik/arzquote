@@ -1,4 +1,4 @@
-"""The business case. Simple on purpose: a customer should be able to redo it on paper."""
+"""The business case. Simple on purpose: anyone should be able to redo it on paper."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Inputs:
-    """Assumptions about one customer, in their currency. The starting values are in the customer's business.json."""
+    """Assumptions about one company, in its currency. The starting values are in its business.json."""
 
     inquiries_per_day: float
     days_per_month: float
