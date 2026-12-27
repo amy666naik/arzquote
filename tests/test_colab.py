@@ -25,9 +25,9 @@ def fake_colab(monkeypatch, tmp_path):
     monkeypatch.setitem(sys.modules, "google.colab", module)
     monkeypatch.setattr(run, "RESULTS", tmp_path)
     monkeypatch.setattr(extract_llm, "CACHE", tmp_path / "cache")
-    monkeypatch.setattr(run, "load", lambda split: [
+    monkeypatch.setattr(run, "load", lambda split, business: [
         {"id": "x", "lang": "en", "received": "2027-01-11", "text": "Are you open today?",
-         "expect": {"intent": "other", "items": [], "emirate": None, "pickup": False, "needed_by": None, "payment": None, "company": None, "trn": None}}])
+         "expect": {"intent": "other", "items": [], "zone": None, "pickup": False, "needed_by": None, "payment": None, "company": None, "tax_id": None}}])
     return prompts
 
 
@@ -35,5 +35,5 @@ def test_colab_run_is_scored_and_saved(fake_colab, tmp_path):
     assert colab.score("gemini-test", "hard", per_minute=6000) == 0
     model, prompt = fake_colab[0]
     assert model == "google/gemini-test" and "Are you open today?" in prompt and "JSON schema:" in prompt
-    saved = json.loads((tmp_path / "gemini-test_hard.json").read_text())
+    saved = json.loads((tmp_path / "dubai-building" / "gemini-test_hard.json").read_text())
     assert saved["reader"] == "gemini-test" and saved["overall"]["whole_message_right"] == 1

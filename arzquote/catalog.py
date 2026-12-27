@@ -8,13 +8,11 @@ import re
 from dataclasses import dataclass, field
 from decimal import Decimal
 from functools import lru_cache
-from pathlib import Path
 
 from rapidfuzz import fuzz
 
+from .business import DATA, current
 from .text import has_word, normalise
-
-DATA = Path(__file__).resolve().parent.parent / "data"
 
 
 @dataclass(frozen=True)
@@ -33,6 +31,9 @@ class Product:
     contains: dict[str, Decimal]
     packs: dict[str, int]
 
+    def title(self, lang: str = "en") -> str:
+        return self.name.get(lang, self.name["en"])
+
 
 @dataclass(frozen=True)
 class Family:
@@ -44,9 +45,13 @@ class Family:
     question: dict[str, str] = field(default_factory=dict)
 
 
-@lru_cache
 def families() -> dict[str, Family]:
-    raw = json.loads((DATA / "catalog.json").read_text(encoding="utf-8"))
+    return _families(current().key)
+
+
+@lru_cache
+def _families(business: str) -> dict[str, Family]:
+    raw = json.loads((DATA / business / "catalog.json").read_text(encoding="utf-8"))
     out = {}
     for f in raw["families"]:
         products = tuple(
@@ -55,12 +60,11 @@ def families() -> dict[str, Family]:
                     Decimal(p["cost"]), p["stock"], p["lead_days"],
                     {k: Decimal(v) for k, v in p["contains"].items()}, dict(p["packs"]))
             for p in f["products"])
-        aliases = tuple(sorted({normalise(a) for a in f["aliases"]}, key=len, reverse=True))
+        aliases = tuple(sorted({normalise(a) for a in f["aliases"]}, key=lambda a: (-len(a), a)))
         out[f["key"]] = Family(f["key"], f["name"], aliases, products, f.get("default_sku"), f.get("question", {}))
     return out
 
 
-@lru_cache
 def products() -> dict[str, Product]:
     return {p.sku: p for f in families().values() for p in f.products}
 
@@ -126,12 +130,16 @@ def to_selling_units(product: Product, qty: Decimal, unit: str | None) -> int | 
     return math.ceil(qty)
 
 
-@lru_cache
 def places() -> list[tuple[str, str, bool]]:
-    """(name, emirate, is the emirate itself), longest first."""
-    raw = json.loads((DATA / "places.json").read_text(encoding="utf-8"))
-    rows = [(normalise(n), e, True) for e, names in raw["emirates"].items() for n in names]
-    rows += [(normalise(n), e, False) for e, names in raw["areas"].items() for n in names]
+    """(name, delivery zone, is the zone itself), longest first."""
+    return _places(current().key)
+
+
+@lru_cache
+def _places(business: str) -> list[tuple[str, str, bool]]:
+    raw = json.loads((DATA / business / "places.json").read_text(encoding="utf-8"))
+    rows = [(normalise(n), z, True) for z, names in raw["zones"].items() for n in names]
+    rows += [(normalise(n), z, False) for z, names in raw["areas"].items() for n in names]
     return sorted(rows, key=lambda r: len(r[0]), reverse=True)
 
 

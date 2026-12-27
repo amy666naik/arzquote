@@ -9,7 +9,6 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 Lang = Literal["en", "ar", "hi"]
-Emirate = Literal["Dubai", "Abu Dhabi", "Sharjah", "Ajman", "Umm Al Quwain", "Ras Al Khaimah", "Fujairah"]
 Unit = Literal["bag", "count", "kg", "ton", "sqm", "m", "litre", "drum", "roll", "coil", "dozen", "pair", "carton"]
 
 
@@ -33,12 +32,12 @@ class Inquiry(BaseModel):
     intent: Literal["quote", "other"] = Field(description="'quote' if the buyer wants a price or to buy")
     language: Lang
     items: list[ItemAsk] = Field(default_factory=list)
-    emirate: Emirate | None = None
+    zone: str | None = None
     pickup: bool = Field(False, description="True if the buyer will collect the goods")
     needed_by: date | None = None
     payment: str | None = Field(None, description="cash, credit_<days> or pdc_<days>. Null if not mentioned")
     company: str | None = None
-    trn: str | None = Field(None, description="15-digit UAE tax registration number")
+    tax_id: str | None = None
 
     @field_validator("payment")
     @classmethod
@@ -68,7 +67,7 @@ class Totals(BaseModel):
     saved: Decimal
     delivery: Decimal | None
     subtotal: Decimal
-    vat: Decimal
+    tax: Decimal
     total: Decimal
 
 
@@ -98,6 +97,7 @@ class Flag(BaseModel):
 class Draft(BaseModel):
     """Everything staff see before they approve."""
 
+    business: str
     received: date
     message: str
     read_by: str

@@ -1,4 +1,5 @@
 {
+ "business": "dubai-building",
  "reader": "rules",
  "split": "hard",
  "overall": {
@@ -10,12 +11,12 @@
   "quantity_pct": 42.1,
   "field_pct": {
    "language": 79.2,
-   "emirate": 87.5,
+   "zone": 87.5,
    "pickup": 95.8,
    "needed_by": 87.5,
    "payment": 87.5,
    "company": 100.0,
-   "trn": 100.0
+   "tax_id": 100.0
   },
   "wrong_but_not_flagged": 1,
   "requests_ignored": 0,
@@ -32,12 +33,12 @@
    "quantity_pct": 50.0,
    "field_pct": {
     "language": 100.0,
-    "emirate": 87.5,
+    "zone": 87.5,
     "pickup": 100.0,
     "needed_by": 87.5,
     "payment": 87.5,
     "company": 100.0,
-    "trn": 100.0
+    "tax_id": 100.0
    },
    "wrong_but_not_flagged": 1,
    "requests_ignored": 0,
@@ -53,12 +54,12 @@
    "quantity_pct": 50.0,
    "field_pct": {
     "language": 75.0,
-    "emirate": 100.0,
+    "zone": 100.0,
     "pickup": 87.5,
     "needed_by": 75.0,
     "payment": 75.0,
     "company": 100.0,
-    "trn": 100.0
+    "tax_id": 100.0
    },
    "wrong_but_not_flagged": 0,
    "requests_ignored": 0,
@@ -74,12 +75,12 @@
    "quantity_pct": 28.6,
    "field_pct": {
     "language": 62.5,
-    "emirate": 75.0,
+    "zone": 75.0,
     "pickup": 100.0,
     "needed_by": 100.0,
     "payment": 100.0,
     "company": 100.0,
-    "trn": 100.0
+    "tax_id": 100.0
    },
    "wrong_but_not_flagged": 0,
    "requests_ignored": 0,
@@ -92,7 +93,7 @@
    "id": "en-h01",
    "text": "cemnt opc 100 bgs n 30 bgs src plz,, al qouz",
    "misses": [
-    "emirate: read None, should be Dubai"
+    "zone: read None, should be Dubai"
    ],
    "flagged": false
   },
@@ -219,7 +220,7 @@
     "missed CEM-OPC-50",
     "added بھائی بوری او پی",
     "language: read ar, should be hi",
-    "emirate: read None, should be Dubai"
+    "zone: read None, should be Dubai"
    ],
    "flagged": true
   },
@@ -231,7 +232,7 @@
     "missed GRT-WHT-5",
     "added پلائی ووڈ میرین شیٹ",
     "language: read ar, should be hi",
-    "emirate: read None, should be Sharjah"
+    "zone: read None, should be Sharjah"
    ],
    "flagged": true
   },

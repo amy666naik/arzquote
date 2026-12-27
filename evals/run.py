@@ -6,6 +6,8 @@
     python -m evals.run --reader llm             the model set in .env (answers are cached, so a stopped run can resume)
     python -m evals.run --models                 list the models your key can use
     python -m evals.run --check                  fail if the saved result no longer matches the code
+
+Add --business NAME to score another customer. NAME is a folder in data/.
 """
 
 from __future__ import annotations
@@ -23,7 +25,8 @@ from pathlib import Path
 import httpx
 from rapidfuzz import fuzz
 
-from arzquote.catalog import DATA, get, to_selling_units
+from arzquote.business import DATA, DEFAULT, every, use
+from arzquote.catalog import get, to_selling_units
 from arzquote.env import load_env
 from arzquote.extract_llm import Settings
 from arzquote.models import Draft, ItemAsk
@@ -31,13 +34,13 @@ from arzquote.pipeline import make_draft
 from arzquote.text import normalise
 
 RESULTS = Path(__file__).parent / "results"
-FIELDS = ("language", "emirate", "pickup", "needed_by", "payment", "company", "trn")
-READING_FLAGS = {"invented_qty", "odd_qty", "invented_trn", "unused_number", "place_differs"}
+FIELDS = ("language", "zone", "pickup", "needed_by", "payment", "company", "tax_id")
+READING_FLAGS = {"invented_qty", "odd_qty", "invented_tax_id", "unused_number", "place_differs"}
 LANGS = ("en", "ar", "hi")
 
 
-def load(split: str) -> list[dict]:
-    rows = [json.loads(line) for line in (DATA / "golden.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+def load(split: str, business: str = DEFAULT) -> list[dict]:
+    rows = [json.loads(line) for line in (DATA / business / "golden.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
     return [r for r in rows if r["split"] == split]
 
 
@@ -129,12 +132,13 @@ def list_models(settings: Settings) -> list[str]:
     return sorted(m["id"].removeprefix("models/") for m in answer.json()["data"])
 
 
-def run(split: str, settings: Settings | None, per_minute: int, client: httpx.Client | None = None) -> dict:
+def run(split: str, settings: Settings | None, per_minute: int, client: httpx.Client | None = None, business: str = DEFAULT) -> dict:
     scored = []
-    for row in load(split):
+    for row in load(split, business):
         start = time.monotonic()
-        draft = make_draft(row["text"], date.fromisoformat(row["received"]), settings, client, use_cache=True)
-        scored.append(score(row, draft))
+        draft = make_draft(row["text"], date.fromisoformat(row["received"]), settings, client, use_cache=True, business=business)
+        with use(business):
+            scored.append(score(row, draft))
         if settings:
             failure = next((f.text for f in draft.flags if f.code == "fallback"), None)
             if failure and len(scored) == 1:
@@ -142,7 +146,7 @@ def run(split: str, settings: Settings | None, per_minute: int, client: httpx.Cl
             print(f"{row['id']}  {failure or ('right' if scored[-1]['ok'] else 'wrong')}  {draft.ms} ms", flush=True)
             if not draft.cached:                           # stay under the free tier's calls per minute
                 time.sleep(max(0.0, 60 / per_minute - (time.monotonic() - start)))
-    out = {"reader": settings.model if settings else "rules", "split": split, "overall": summarise(scored),
+    out = {"business": business, "reader": settings.model if settings else "rules", "split": split, "overall": summarise(scored),
            "by_language": {lang: summarise([s for s in scored if s["lang"] == lang]) for lang in LANGS}}
     if settings:
         live = [s for s in scored if s["read_by"] == settings.model]
@@ -157,7 +161,7 @@ def run(split: str, settings: Settings | None, per_minute: int, client: httpx.Cl
 
 
 def show(result: dict) -> None:
-    print(f"\n{result['reader']} on the {result['split']} messages")
+    print(f"\n{result['reader']} on the {result['split']} messages for {result['business']}")
     print(f"{'':12}{'messages':>9}{'all right':>11}{'items F1':>10}{'quantity':>10}{'unflagged':>11}{'ignored':>9}{'false alarm':>13}")
     for name, s in [("all", result["overall"]), *((k, v) for k, v in result["by_language"].items() if v["messages"])]:
         print(f"{name:12}{s['messages']:>9}{s['whole_message_right']:>5} ({s['whole_message_pct']:.0f}%){s['item_f1']:>10}"
@@ -170,7 +174,7 @@ def show(result: dict) -> None:
 def finish(result: dict, check: bool = False) -> int:
     """Show a result, then save it, or compare it with the saved one."""
     show(result)
-    path = RESULTS / f"{re.sub(r'[^a-z0-9.]+', '-', result['reader'].lower())}_{result['split']}.json"     # one file per model
+    path = RESULTS / result["business"] / f"{re.sub(r'[^a-z0-9.]+', '-', result['reader'].lower())}_{result['split']}.json"     # one file per model
     if check:
         same = path.exists() and json.loads(path.read_text(encoding="utf-8")) == json.loads(json.dumps(result))
         print("\nSaved result matches." if same else "\nThe saved result is out of date. Run this again without --check.")
@@ -179,6 +183,7 @@ def finish(result: dict, check: bool = False) -> int:
         print(f"\nNot saved: the model did not answer {result['model_unavailable']} messages, so the rules reader stood in. "
               "Run the same command again later; finished messages are cached.")
         return 1
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"\nSaved to {path}")
     return 0
@@ -187,6 +192,7 @@ def finish(result: dict, check: bool = False) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--reader", choices=("rules", "llm"), default="rules")
+    parser.add_argument("--business", choices=every(), default=DEFAULT, help="which customer to score")
     parser.add_argument("--split", choices=("dev", "test", "hard"), default="test")
     parser.add_argument("--per-minute", type=int, default=10, help="most model calls per minute, for free-tier limits")
     parser.add_argument("--models", action="store_true", help="list the models your key can use, then stop")
@@ -208,7 +214,7 @@ def main() -> int:
             return 1
         return 0
     try:
-        result = run(args.split, settings, args.per_minute)
+        result = run(args.split, settings, args.per_minute, business=args.business)
     except ModelDidNotAnswer as error:
         print(f"Stopped at the first message. {error}\nTo see which models your key can use: python -m evals.run --models")
         return 1

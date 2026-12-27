@@ -1,25 +1,26 @@
 {
+ "business": "dubai-building",
  "reader": "gemini-3.5-flash-lite",
- "split": "dev",
+ "split": "hard",
  "overall": {
   "messages": 24,
-  "whole_message_right": 24,
-  "whole_message_pct": 100.0,
+  "whole_message_right": 22,
+  "whole_message_pct": 91.7,
   "intent_pct": 100.0,
-  "item_f1": 100.0,
-  "quantity_pct": 100.0,
+  "item_f1": 92.1,
+  "quantity_pct": 92.1,
   "field_pct": {
    "language": 100.0,
-   "emirate": 100.0,
+   "zone": 100.0,
    "pickup": 100.0,
    "needed_by": 100.0,
    "payment": 100.0,
    "company": 100.0,
-   "trn": 100.0
+   "tax_id": 100.0
   },
-  "wrong_but_not_flagged": 0,
+  "wrong_but_not_flagged": 1,
   "requests_ignored": 0,
-  "false_alarms": 0,
+  "false_alarms": 3,
   "invented_values_removed": 0
  },
  "by_language": {
@@ -32,16 +33,16 @@
    "quantity_pct": 100.0,
    "field_pct": {
     "language": 100.0,
-    "emirate": 100.0,
+    "zone": 100.0,
     "pickup": 100.0,
     "needed_by": 100.0,
     "payment": 100.0,
     "company": 100.0,
-    "trn": 100.0
+    "tax_id": 100.0
    },
    "wrong_but_not_flagged": 0,
    "requests_ignored": 0,
-   "false_alarms": 0,
+   "false_alarms": 1,
    "invented_values_removed": 0
   },
   "ar": {
@@ -53,48 +54,69 @@
    "quantity_pct": 100.0,
    "field_pct": {
     "language": 100.0,
-    "emirate": 100.0,
+    "zone": 100.0,
     "pickup": 100.0,
     "needed_by": 100.0,
     "payment": 100.0,
     "company": 100.0,
-    "trn": 100.0
+    "tax_id": 100.0
    },
    "wrong_but_not_flagged": 0,
    "requests_ignored": 0,
-   "false_alarms": 0,
+   "false_alarms": 1,
    "invented_values_removed": 0
   },
   "hi": {
    "messages": 8,
-   "whole_message_right": 8,
-   "whole_message_pct": 100.0,
+   "whole_message_right": 6,
+   "whole_message_pct": 75.0,
    "intent_pct": 100.0,
-   "item_f1": 100.0,
-   "quantity_pct": 100.0,
+   "item_f1": 78.6,
+   "quantity_pct": 78.6,
    "field_pct": {
     "language": 100.0,
-    "emirate": 100.0,
+    "zone": 100.0,
     "pickup": 100.0,
     "needed_by": 100.0,
     "payment": 100.0,
     "company": 100.0,
-    "trn": 100.0
+    "tax_id": 100.0
    },
-   "wrong_but_not_flagged": 0,
+   "wrong_but_not_flagged": 1,
    "requests_ignored": 0,
-   "false_alarms": 0,
+   "false_alarms": 1,
    "invented_values_removed": 0
   }
  },
  "model_unavailable": 0,
  "speed": {
-  "p50_ms": 851,
-  "slowest_ms": 1048
+  "p50_ms": 800,
+  "slowest_ms": 991
  },
  "tokens_per_message": {
   "in": 0,
   "out": 0
  },
- "mistakes": []
+ "mistakes": [
+  {
+   "id": "hi-h03",
+   "text": "4 soot sariya 100 piece aur 5 soot 60 piece, Ajman",
+   "misses": [
+    "missed RBR-12",
+    "missed RBR-16",
+    "added 4 soot sariya",
+    "added 5 soot"
+   ],
+   "flagged": true
+  },
+  {
+   "id": "hi-h08",
+   "text": "100 length 20 wala conduit, 50 length 25 wala, aur 30 PPR. Mussafah M-37. cheque 45 din",
+   "misses": [
+    "missed PPR-25-PN20",
+    "added PPR-25-PN20"
+   ],
+   "flagged": false
+  }
+ ]
 }

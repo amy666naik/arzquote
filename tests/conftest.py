@@ -13,7 +13,7 @@ MONDAY = date(2027, 1, 11)
 def own_database(tmp_path, monkeypatch):
     """Every test gets an empty log and no real model."""
     monkeypatch.setenv("ARZQUOTE_DB", str(tmp_path / "test.db"))
-    for name in ("LLM_BASE_URL", "LLM_MODEL", "LLM_API_KEY", "ARZQUOTE_API_KEY", "WHATSAPP_APP_SECRET", "WHATSAPP_VERIFY_TOKEN"):
+    for name in ("BUSINESS", "LLM_BASE_URL", "LLM_MODEL", "LLM_API_KEY", "ARZQUOTE_API_KEY", "WHATSAPP_APP_SECRET", "WHATSAPP_VERIFY_TOKEN"):
         monkeypatch.delenv(name, raising=False)
 
 

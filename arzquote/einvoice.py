@@ -34,7 +34,7 @@ class Field:
 
 def buyer_fields(inquiry: Inquiry, address: str = "", city: str = "", emirate: str = "") -> list[Field]:
     """The nine buyer fields. The delivery site is not used as the address: it is often not the registered one."""
-    trn = inquiry.trn
+    trn = inquiry.tax_id
 
     def given(number: int, name: str, value: str | None, key: str) -> Field:
         return Field(number, name, value or None, "from the buyer" if value else "ask the buyer", None if value else key)

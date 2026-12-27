@@ -172,6 +172,8 @@ def numbers_in(text: str) -> set[Decimal]:
         converted = words_to_digits(clean, lang)
         found |= {Decimal(n) for n in re.findall(r"\d+(?:\.\d+)?", converted)}
         found |= {Decimal(EN_NUMBERS[w]) for w in re.findall(r"[a-z]+", converted) if w in EN_NUMBERS}   # "thirty helmets"
+    if re.search(r"dozen|darjan|درزن|دزينه", clean):                 # "two dozen" may be read as 2 dozen or as 24
+        found |= {n * 12 for n in found}
     return found
 
 

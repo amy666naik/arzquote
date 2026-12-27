@@ -47,8 +47,8 @@ def test_an_invented_quantity_is_removed_and_the_buyer_is_asked(fake_model):
 def test_invented_tax_number_and_company_are_removed(fake_model):
     settings, client, _ = fake_model({**GOOD, "trn": "100999999999999", "company": "Emaar Properties"})
     draft = make_draft(MESSAGE, MONDAY, settings, client)
-    assert draft.inquiry.trn is None and draft.inquiry.company is None
-    assert {"invented_trn", "invented_company"} <= codes(draft)
+    assert draft.inquiry.tax_id is None and draft.inquiry.company is None
+    assert {"invented_tax_id", "invented_company"} <= codes(draft)
 
 
 def test_a_wrong_emirate_is_caught_by_our_own_list(fake_model):
@@ -66,7 +66,7 @@ def test_a_single_suggestion_is_treated_as_the_answer(fake_model):
 def test_a_place_the_model_missed_comes_from_our_list(fake_model):
     settings, client, _ = fake_model({**GOOD, "emirate": None})
     draft = make_draft("100 bags opc cement, Al Ain", MONDAY, settings, client)
-    assert draft.inquiry.emirate == "Abu Dhabi" and "place_filled" in codes(draft) and not draft.questions
+    assert draft.inquiry.zone == "Abu Dhabi" and "place_filled" in codes(draft) and not draft.questions
 
 
 def test_the_model_is_told_what_buyers_call_things(fake_model):

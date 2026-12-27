@@ -1,43 +1,44 @@
 {
- "reader": "gemini-3.8-flash",
- "split": "hard",
+ "business": "dubai-building",
+ "reader": "gemini-3.5-flash-lite",
+ "split": "test",
  "overall": {
-  "messages": 24,
-  "whole_message_right": 24,
-  "whole_message_pct": 100.0,
+  "messages": 36,
+  "whole_message_right": 34,
+  "whole_message_pct": 94.4,
   "intent_pct": 100.0,
-  "item_f1": 100.0,
-  "quantity_pct": 100.0,
+  "item_f1": 98.0,
+  "quantity_pct": 98.0,
   "field_pct": {
    "language": 100.0,
-   "emirate": 100.0,
+   "zone": 100.0,
    "pickup": 100.0,
-   "needed_by": 100.0,
+   "needed_by": 97.2,
    "payment": 100.0,
    "company": 100.0,
-   "trn": 100.0
+   "tax_id": 100.0
   },
   "wrong_but_not_flagged": 0,
   "requests_ignored": 0,
-  "false_alarms": 4,
+  "false_alarms": 1,
   "invented_values_removed": 0
  },
  "by_language": {
   "en": {
-   "messages": 8,
-   "whole_message_right": 8,
-   "whole_message_pct": 100.0,
+   "messages": 12,
+   "whole_message_right": 11,
+   "whole_message_pct": 91.7,
    "intent_pct": 100.0,
    "item_f1": 100.0,
    "quantity_pct": 100.0,
    "field_pct": {
     "language": 100.0,
-    "emirate": 100.0,
+    "zone": 100.0,
     "pickup": 100.0,
-    "needed_by": 100.0,
+    "needed_by": 91.7,
     "payment": 100.0,
     "company": 100.0,
-    "trn": 100.0
+    "tax_id": 100.0
    },
    "wrong_but_not_flagged": 0,
    "requests_ignored": 0,
@@ -45,56 +46,74 @@
    "invented_values_removed": 0
   },
   "ar": {
-   "messages": 8,
-   "whole_message_right": 8,
+   "messages": 12,
+   "whole_message_right": 12,
    "whole_message_pct": 100.0,
    "intent_pct": 100.0,
    "item_f1": 100.0,
    "quantity_pct": 100.0,
    "field_pct": {
     "language": 100.0,
-    "emirate": 100.0,
+    "zone": 100.0,
     "pickup": 100.0,
     "needed_by": 100.0,
     "payment": 100.0,
     "company": 100.0,
-    "trn": 100.0
+    "tax_id": 100.0
    },
    "wrong_but_not_flagged": 0,
    "requests_ignored": 0,
-   "false_alarms": 1,
+   "false_alarms": 0,
    "invented_values_removed": 0
   },
   "hi": {
-   "messages": 8,
-   "whole_message_right": 8,
-   "whole_message_pct": 100.0,
+   "messages": 12,
+   "whole_message_right": 11,
+   "whole_message_pct": 91.7,
    "intent_pct": 100.0,
-   "item_f1": 100.0,
-   "quantity_pct": 100.0,
+   "item_f1": 93.8,
+   "quantity_pct": 93.8,
    "field_pct": {
     "language": 100.0,
-    "emirate": 100.0,
+    "zone": 100.0,
     "pickup": 100.0,
     "needed_by": 100.0,
     "payment": 100.0,
     "company": 100.0,
-    "trn": 100.0
+    "tax_id": 100.0
    },
    "wrong_but_not_flagged": 0,
    "requests_ignored": 0,
-   "false_alarms": 2,
+   "false_alarms": 0,
    "invented_values_removed": 0
   }
  },
  "model_unavailable": 0,
  "speed": {
-  "p50_ms": 5678,
-  "slowest_ms": 21621
+  "p50_ms": 800,
+  "slowest_ms": 1697
  },
  "tokens_per_message": {
   "in": 0,
   "out": 0
  },
- "mistakes": []
+ "mistakes": [
+  {
+   "id": "en-t08",
+   "text": "50 white helmets, 12 dozen cotton gloves. pick up today",
+   "misses": [
+    "needed_by: read None, should be 2027-01-11"
+   ],
+   "flagged": false
+  },
+  {
+   "id": "hi-t07",
+   "text": "ppr pipe 32mm 50 length aur 25mm 150 length, ajman nuaimiya",
+   "misses": [
+    "missed PPR-25-PN20",
+    "added 25mm"
+   ],
+   "flagged": true
+  }
+ ]
 }

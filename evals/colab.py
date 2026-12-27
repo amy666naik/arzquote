@@ -15,6 +15,7 @@ import json
 
 import httpx
 
+from arzquote.business import DEFAULT
 from arzquote.extract_llm import Settings
 
 from . import run
@@ -35,7 +36,7 @@ def _answer(request: httpx.Request) -> httpx.Response:
     return httpx.Response(200, json={"choices": [{"message": {"content": text}}]})
 
 
-def score(model: str, split: str = "test", per_minute: int = 10) -> int:
+def score(model: str, split: str = "test", business: str = DEFAULT, per_minute: int = 10) -> int:
     settings = Settings("http://localhost/colab", "", model, waits=(10, 30, 60))
     with httpx.Client(transport=httpx.MockTransport(_answer)) as client:
-        return run.finish(run.run(split, settings, per_minute, client))
+        return run.finish(run.run(split, settings, per_minute, client, business))

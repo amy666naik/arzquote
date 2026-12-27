@@ -1,4 +1,5 @@
 {
+ "business": "dubai-building",
  "reader": "rules",
  "split": "test",
  "overall": {
@@ -10,12 +11,12 @@
   "quantity_pct": 96.1,
   "field_pct": {
    "language": 91.7,
-   "emirate": 100.0,
+   "zone": 100.0,
    "pickup": 100.0,
    "needed_by": 100.0,
    "payment": 100.0,
    "company": 100.0,
-   "trn": 100.0
+   "tax_id": 100.0
   },
   "wrong_but_not_flagged": 0,
   "requests_ignored": 0,
@@ -32,12 +33,12 @@
    "quantity_pct": 100.0,
    "field_pct": {
     "language": 100.0,
-    "emirate": 100.0,
+    "zone": 100.0,
     "pickup": 100.0,
     "needed_by": 100.0,
     "payment": 100.0,
     "company": 100.0,
-    "trn": 100.0
+    "tax_id": 100.0
    },
    "wrong_but_not_flagged": 0,
    "requests_ignored": 0,
@@ -53,12 +54,12 @@
    "quantity_pct": 94.1,
    "field_pct": {
     "language": 100.0,
-    "emirate": 100.0,
+    "zone": 100.0,
     "pickup": 100.0,
     "needed_by": 100.0,
     "payment": 100.0,
     "company": 100.0,
-    "trn": 100.0
+    "tax_id": 100.0
    },
    "wrong_but_not_flagged": 0,
    "requests_ignored": 0,
@@ -74,12 +75,12 @@
    "quantity_pct": 93.8,
    "field_pct": {
     "language": 75.0,
-    "emirate": 100.0,
+    "zone": 100.0,
     "pickup": 100.0,
     "needed_by": 100.0,
     "payment": 100.0,
     "company": 100.0,
-    "trn": 100.0
+    "tax_id": 100.0
    },
    "wrong_but_not_flagged": 0,
    "requests_ignored": 0,

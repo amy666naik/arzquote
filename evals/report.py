@@ -1,4 +1,4 @@
-"""Write the results table in the README from the saved results, so the README can't drift from the code.
+"""Write the results tables in the README from the saved results, so the README can't drift from the code.
 
     python -m evals.report             update the README
     python -m evals.report --check     fail if the README is out of date
@@ -10,43 +10,65 @@ import json
 import sys
 from pathlib import Path
 
-from arzquote.catalog import DATA
+from arzquote.business import DATA, every, load
 
 from .run import RESULTS
 
 README = Path(__file__).resolve().parent.parent / "README.md"
 START, END = "<!-- results:start -->", "<!-- results:end -->"
-SETS = {"test": "Clean", "hard": "Messy"}
+SETS = {"test": "clean", "hard": "messy"}
+LANGUAGES = {"en": "English", "ar": "Arabic", "hi": "Hinglish and Urdu"}
 
 
-def cell(s: dict) -> str:
-    return f"{s['whole_message_right']} of {s['messages']} ({s['whole_message_pct']:.0f}%)"
+def called(reader: str) -> str:
+    return "Rules, no AI" if reader == "rules" else reader.replace("-", " ").title().replace("Flash Lite", "Flash-Lite")
 
 
-def table() -> str:
-    saved = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(RESULTS.glob("*.json"))]
-    saved.sort(key=lambda r: r["reader"] != "rules")         # the baseline comes first
-    rows = ["| Messages | Reader | All | English | Arabic | Hinglish and Urdu | Wrong items, no warning |", "|---|---|---|---|---|---|---|"]
-    for split, name in SETS.items():
-        for r in [r for r in saved if r["split"] == split]:
-            lang = r["by_language"]
-            rows.append(f"| {name} | {'Rules, no model' if r['reader'] == 'rules' else '`' + r['reader'] + '`'} | **{cell(r['overall'])}** | {cell(lang['en'])} | "
-                        f"{cell(lang['ar'])} | {cell(lang['hi'])} | {r['overall']['wrong_but_not_flagged']} |")
-    for r in [r for r in saved if r["reader"] != "rules" and r["split"] == "test"]:
-        speed, tokens = r["speed"], r["tokens_per_message"]
-        used = f" and used about {tokens['in']:,} tokens in and {tokens['out']:,} out" if tokens["in"] else ""
-        rows += ["", f"`{r['reader']}` took {speed['p50_ms'] / 1000:.1f} seconds on a typical message{used}."]
-    labels = [json.loads(line) for line in (DATA / "golden.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+def row(*cells: str) -> str:
+    return f"| {' | '.join(cells)} |"
+
+
+def tables() -> str:
+    saved = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(RESULTS.glob("*/*.json"))]
+    saved = {(r["business"], r["split"], r["reader"]): r for r in saved if r["split"] in SETS}
+    readers = sorted({reader for *_, reader in saved}, key=lambda name: (name != "rules", name))
+    out = [row("Customer", "Messages", *map(called, readers)), row(*["---"] * (2 + len(readers)))]
+    for business in every():
+        for split, name in SETS.items():
+            results = [saved.get((business, split, reader)) for reader in readers]
+            count = next((r["overall"]["messages"] for r in results if r), 0)
+            if count:
+                out.append(row(load(business).label if split == "test" else "", f"{count} {name}",
+                               *(str(r["overall"]["whole_message_right"]) if r else "not run" for r in results)))
+    out.append(row("**All**", "", *(total(r for (_, _, name), r in saved.items() if name == reader) for reader in readers)))
+
+    out += ["", row("Language", *map(called, readers)), row(*["---"] * (1 + len(readers)))]
+    for code, name in LANGUAGES.items():
+        out.append(row(name, *(total(({"overall": r["by_language"][code]} for (_, _, who), r in saved.items() if who == reader), bold=False)
+                               for reader in readers)))
+
+    silent = ", ".join(f"{called(reader)} {sum(r['overall']['wrong_but_not_flagged'] for (_, _, who), r in saved.items() if who == reader)}" for reader in readers)
+    out += ["", f"Wrong product or quantity with no warning to staff: {silent}."]
+    speeds = {who: r["speed"]["p50_ms"] for (_, split, who), r in reversed(saved.items()) if split == "test" and "speed" in r}
+    if speeds:
+        out += ["", "Typical time for one message: " + ", ".join(f"{called(who)} {ms / 1000:.1f} seconds" for who, ms in sorted(speeds.items())) + "."]
+    labels = [json.loads(line) for b in every() for line in (DATA / b / "golden.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
     checked = sum(r["checked"] for r in labels)
     if checked:
-        rows += ["", f"{checked} of the {len(labels)} labels have been checked by hand, one by one."]
-    return "\n".join(rows)
+        out += ["", f"{checked} of the {len(labels)} answers have been checked by hand, one by one."]
+    return "\n".join(out)
+
+
+def total(results, bold: bool = True) -> str:
+    results = list(results)
+    right, of = (sum(r["overall"][k] for r in results) for k in ("whole_message_right", "messages"))
+    text = f"{right} of {of} ({100 * right / of:.0f}%)" if of else ""
+    return f"**{text}**" if bold else text
 
 
 def main() -> int:
     text = README.read_text(encoding="utf-8")
-    before, after = text.split(START)[0], text.split(END)[1]
-    new = f"{before}{START}\n{table()}\n{END}{after}"
+    new = f"{text.split(START)[0]}{START}\n{tables()}\n{END}{text.split(END)[1]}"
     if "--check" in sys.argv:
         print("README matches the results." if new == text else "README is out of date. Run: python -m evals.report")
         return 0 if new == text else 1

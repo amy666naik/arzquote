@@ -4,6 +4,8 @@ from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
+from arzquote.business import every, load
+
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
 
 
@@ -11,9 +13,11 @@ def button(app, label):
     return next(b for b in app.button if b.label == label)
 
 
-def drafted(example):
+def drafted(example, customer=None):
     app = AppTest.from_file(APP, default_timeout=30).run()
-    app.selectbox[0].select(example).run()
+    if customer:
+        app.selectbox[0].select(customer).run()
+    app.selectbox[1].select(example).run()
     button(app, "Draft the quote").click().run()
     assert not app.exception
     return app
@@ -42,6 +46,6 @@ def test_credit_is_blocked_until_a_manager_ticks_the_box():
 
 
 def test_every_example_opens():
-    app = AppTest.from_file(APP, default_timeout=30).run()
-    for example in app.selectbox[0].options:
-        assert drafted(example).header
+    for customer in every():
+        for example in load(customer).samples:
+            assert drafted(example, customer).header

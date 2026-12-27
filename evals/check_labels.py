@@ -2,6 +2,7 @@
 
     python -m evals.check_labels               Arabic, Hinglish and Urdu messages that nobody has checked yet
     python -m evals.check_labels --lang en     the English ones
+    python -m evals.check_labels --business bengaluru-it
 """
 
 from __future__ import annotations
@@ -9,10 +10,10 @@ from __future__ import annotations
 import argparse
 import json
 from datetime import date
+from pathlib import Path
 
-from arzquote.catalog import DATA, get
-
-PATH = DATA / "golden.jsonl"
+from arzquote.business import DATA, DEFAULT, every, use
+from arzquote.catalog import get
 
 
 def describe(expect: dict) -> str:
@@ -21,21 +22,27 @@ def describe(expect: dict) -> str:
     lines = []
     for i in expect["items"]:
         if "sku" in i:
-            what, unit = get(i["sku"]).name["en"], get(i["sku"]).unit
+            what, unit = get(i["sku"]).title(), get(i["sku"]).unit
         elif "candidates" in i:
-            what, unit = "ask which: " + " or ".join(get(s).name["en"] for s in i["candidates"]), ""
+            what, unit = "ask which: " + " or ".join(get(s).title() for s in i["candidates"]), ""
         else:
             what, unit = f"{i['unknown']} (we don't sell this)", ""
         lines.append(f"  {i['qty'] if i['qty'] is not None else 'no quantity'} {unit}  {what}")
-    lines += [f"  {k}: {expect[k]}" for k in ("emirate", "pickup", "needed_by", "payment", "company", "trn") if expect[k]]
+    lines += [f"  {k}: {expect[k]}" for k in ("zone", "pickup", "needed_by", "payment", "company", "tax_id") if expect[k]]
     return "\n".join(lines)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--lang", choices=("en", "ar", "hi"), nargs="*", default=["ar", "hi"])
-    langs = parser.parse_args().lang
-    rows = [json.loads(line) for line in PATH.read_text(encoding="utf-8").splitlines() if line.strip()]
+    parser.add_argument("--business", choices=every(), default=DEFAULT)
+    args = parser.parse_args()
+    with use(args.business):
+        check(DATA / args.business / "golden.jsonl", args.lang)
+
+
+def check(path: Path, langs: list[str]) -> None:
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
     todo = [r for r in rows if r["lang"] in langs and not r["checked"]]
     print(f"{len(todo)} to check. Enter = the label is right, n = it is wrong, q = stop here.\n")
     wrong = []
@@ -49,9 +56,9 @@ def main() -> None:
             wrong.append(row["id"])
         else:
             row["checked"] = True
-    PATH.write_text("".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in rows), encoding="utf-8")
+    path.write_text("".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in rows), encoding="utf-8")
     done = sum(r["checked"] for r in rows)
-    print(f"Saved. {done} of {len(rows)} labels checked." + (f" Fix these in {PATH.name}, then run it again: {', '.join(wrong)}" if wrong else ""))
+    print(f"Saved. {done} of {len(rows)} labels checked." + (f" Fix these in {path.name}, then run it again: {', '.join(wrong)}" if wrong else ""))
 
 
 if __name__ == "__main__":

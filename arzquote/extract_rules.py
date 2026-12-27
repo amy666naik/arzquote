@@ -7,6 +7,7 @@ import re
 from datetime import date, timedelta
 from decimal import Decimal
 
+from .business import current
 from .catalog import Family, Product, find_family, pick, places
 from .models import Inquiry, ItemAsk
 from .text import UNIT_OF, UNIT_WORDS, detect_language, has_word, normalise, words_to_digits
@@ -56,18 +57,18 @@ AFTER_SALES = r"\b(?:bill|invoice|dispatch\w*|received|refund|complaint)\b|فا�
 def read(message: str, received: date) -> Inquiry:
     lang = detect_language(message)
     text = words_to_digits(normalise(message), lang)
-    trn, text = _take(r"(?:trn|رقم ضريبي|الرقم الضريبي)?[\s:#]*\b(1\d{14})\b", text)
+    tax_id, text = take_tax_id(text)
     company, text = _company(message, text)
     text = hide_other_numbers(text)
     needed_by, text = take_date(text, received)
     payment, text = take_payment(text)
-    emirate, text = take_place(text)
+    zone, text = take_place(text)
     pickup, text = _take(rf"(?<!\w)({PICKUP})(?!\w)", text)
     items = _items(text)
     if not items or (all(i.qty is None for i in items) and re.search(AFTER_SALES, text)):
         return Inquiry(intent="other", language=lang)
-    return Inquiry(intent="quote", language=lang, items=items, emirate=emirate, pickup=bool(pickup),
-                   needed_by=needed_by, payment=payment, company=company, trn=trn)
+    return Inquiry(intent="quote", language=lang, items=items, zone=zone, pickup=bool(pickup),
+                   needed_by=needed_by, payment=payment, company=company, tax_id=tax_id)
 
 
 # --- one job each: find something, take it out of the text, hand both back -------------------------------------------
@@ -79,9 +80,15 @@ def _take(pattern: str, text: str) -> tuple[str | None, str]:
     return match.group(1), text[:match.start()] + CUT + text[match.end():]
 
 
+def take_tax_id(text: str) -> tuple[str | None, str]:
+    tax = current().tax
+    found, text = _take(rf"(?:{'|'.join(tax['id_labels'])})?[\s:#]*\b({tax['id_pattern']})\b", text)
+    return (found.upper() if found else None), text
+
+
 def _company(message: str, text: str) -> tuple[str | None, str]:
-    match = (re.search(r"((?:[A-Z][\w&.'-]*[ \t]+){1,6}(?:LLC|L\.L\.C\.?|Contracting|Trading|Interiors|Group|Est\.?))",
-                       message)
+    ending = r"LLC|L\.L\.C\.?|(?:Pvt\.? |Private )?(?:Ltd\.?|Limited)|LLP|Contracting|Trading|Interiors|Enterprises|Group|Est\.?"
+    match = (re.search(rf"((?:[A-Z][\w&.'-]*[ \t]+){{1,6}}(?:{ending}))", message)
              or re.search(r"((?:شركة|مؤسسة)[ \t]+[^\n،,.]+)", message))
     if not match:
         return None, text
@@ -90,8 +97,8 @@ def _company(message: str, text: str) -> tuple[str | None, str]:
 
 
 def hide_other_numbers(text: str) -> str:
-    text = re.sub(r"(?:\+|00)?971[\d\s-]{7,}|\b05\d[\s-]?\d{3}[\s-]?\d{4}\b", CUT, text)
-    text = re.sub(r"(?:industrial area|street|road|plot|warehouse|villa|gate|phase|shop|office)\s*(?:no\.?\s*)?\d+",
+    text = re.sub(r"(?:\+|00)?971[\d\s-]{7,}|\b05\d[\s-]?\d{3}[\s-]?\d{4}\b|(?:\+91[\s-]?)?\b[6-9]\d{9}\b", CUT, text)
+    text = re.sub(r"(?:industrial area|street|road|plot|warehouse|villa|gate|phase|shop|office|sector|floor)\s*(?:no\.?\s*)?\d+",
                   CUT, text)
     return re.sub(r"(?m)^\s*(?:\d{1,2}[).]|[-•*])\s+", "", text)
 
@@ -138,12 +145,13 @@ def take_payment(text: str) -> tuple[str | None, str]:
 
 
 def take_place(text: str) -> tuple[str | None, str]:
+    """The delivery zone. A zone named in the message always beats an area."""
     named, area = None, None
-    for name, emirate, is_emirate in places():
+    for name, zone, is_zone in places():
         match = has_word(text, name)
         if match:
-            named = named or (emirate if is_emirate else None)
-            area = area or (None if is_emirate else emirate)
+            named = named or (zone if is_zone else None)
+            area = area or (None if is_zone else zone)
             text = text[:match.start()] + CUT + text[match.end():]
     return named or area, text
 
@@ -180,8 +188,9 @@ def _sizes(segment: str, family: Family | None) -> tuple[list[float], str]:
     if family and not sizes:                                         # "cable tray 300", "rebar 12"
         for alias in family.aliases:
             match = re.search(rf"{re.escape(alias)} ({NUM})(?! ?(?:{UNIT_WORDS})\b)(?!\w)", segment)
-            if match and float(match[1]) in known:
-                sizes.append(float(match[1]))
+            size = next((s for s in (float(match[1]), float(match[1]) * 25) if s in known), None) if match else None
+            if size:                                                 # in mm, or in inches: "monitor 24"
+                sizes.append(size)
                 segment = segment[:match.start(1)] + segment[match.end(1):]
                 break
     return sizes, segment
@@ -215,6 +224,8 @@ def _items(text: str) -> list[ItemAsk]:
         sizes, rest = _sizes(segment, described)
         about_same = bool(family) and (bool(sizes) or any(has_word(segment, w) for p in family.products for w in p.words))
         options = pick(described, segment, sizes) if hit or about_same else []
+        for word in {w for p in options for w in p.words if re.search(r"\d", w)}:
+            rest = re.sub(rf"(?<![a-z0-9]){re.escape(word)}(?![a-z0-9])", " ", rest)     # "512 gb" is a model, not a count
         qty, unit, rest = _quantity(rest, options)
         last = items[-1] if items else None
         if hit or about_same:

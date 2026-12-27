@@ -10,16 +10,18 @@ import hmac
 import json
 import os
 from datetime import date, datetime
+from typing import Annotated
 
 from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import PlainTextResponse
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field
 
 from . import __version__, store
+from .business import current, every
 from .env import load_env
 from .extract_llm import Settings
 from .models import Draft
-from .pipeline import DUBAI, make_draft
+from .pipeline import make_draft
 
 load_env()
 app = FastAPI(title="ArzQuote", version=__version__, description="Turns a buyer's message into a checked quote draft. "
@@ -33,10 +35,17 @@ def api_key(x_api_key: str = Header(default="")) -> None:
         raise HTTPException(401, "Wrong or missing X-API-Key")
 
 
+def _known(key: str | None) -> str | None:
+    if key is not None and key not in every():
+        raise ValueError(f"choose from {', '.join(every())}")
+    return key
+
+
 class NewInquiry(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
     sender: str = ""
-    received: date | None = Field(None, description="Leave out to use today's date in Dubai")
+    received: date | None = Field(None, description="Leave out to use today's date where the business is")
+    business: Annotated[str | None, AfterValidator(_known)] = Field(None, description="A folder in data/. Leave out for the default")
 
 
 class Approval(BaseModel):
@@ -54,18 +63,18 @@ class Saved(BaseModel):
 @app.get("/health")
 def health() -> dict:
     settings = Settings.from_env()
-    return {"ok": True, "version": __version__, "reader": settings.model if settings else "rules"}
+    return {"ok": True, "version": __version__, "reader": settings.model if settings else "rules", "businesses": every()}
 
 
 @app.post("/inquiries", dependencies=[Depends(api_key)])
 def create(body: NewInquiry) -> Saved:
-    draft = make_draft(body.message, body.received, Settings.from_env())
+    draft = make_draft(body.message, body.received, Settings.from_env(), business=body.business)
     return Saved(id=store.add(draft, "api", body.sender), draft=draft)
 
 
 @app.get("/inquiries", dependencies=[Depends(api_key)])
 def recent(limit: int = 50) -> list[dict]:
-    keep = ("id", "created_at", "channel", "sender", "language", "message", "status", "total_aed", "decision", "decided_by")
+    keep = ("id", "created_at", "business", "channel", "sender", "language", "message", "status", "total", "decision", "decided_by")
     return [{k: row[k] for k in keep} for row in store.recent(min(limit, 200))]
 
 
@@ -117,6 +126,6 @@ def _text_messages(payload: dict) -> list[dict]:
 def _save_whatsapp(message: dict) -> None:
     if store.seen(message["id"]):                     # Meta delivers again if it is unsure we got it
         return
-    received = datetime.fromtimestamp(int(message["timestamp"]), DUBAI).date()
+    received = datetime.fromtimestamp(int(message["timestamp"]), current().zone_time).date()
     draft = make_draft(message["text"]["body"][:4000], received, Settings.from_env())
     store.add(draft, "whatsapp", message["from"], message["id"])

@@ -68,13 +68,13 @@ def test_a_message_cannot_change_a_price(trick):
 def test_every_amount_in_the_reply_comes_from_the_quote(message):
     draft = make_draft(message, MONDAY)
     t = draft.totals
-    allowed = {f"{x:,.2f}" for x in (t.goods, t.saved, t.delivery, t.vat, t.total)}
+    allowed = {f"{x:,.2f}" for x in (t.goods, t.saved, t.delivery, t.tax, t.total)}
     allowed |= {f"{x:,.2f}" for line in draft.lines for x in (line.net_price, line.amount)}
     assert set(re.findall(r"\d[\d,]*\.\d{2}\b", draft.reply)) <= allowed
 
 
 def test_einvoice_checklist_works_out_what_it_can_and_asks_for_the_rest():
-    inquiry = Inquiry(intent="quote", language="en", company="Falcon Ridge Contracting LLC", trn="100000000000011")
+    inquiry = Inquiry(intent="quote", language="en", company="Falcon Ridge Contracting LLC", tax_id="100000000000011")
     fields = {f.number: f for f in buyer_fields(inquiry)}
     assert len(fields) == 9 and fields[22].value == "1000000000" and fields[29].value == "AE"
     assert {n for n, f in fields.items() if f.value is None} == {26, 27, 28}

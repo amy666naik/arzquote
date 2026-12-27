@@ -8,22 +8,22 @@ from arzquote.catalog import get, products, to_selling_units
 from arzquote.pricing import discount_rate, floor_price, price_lines, rules, totals
 
 
-def quote(*items, emirate="Dubai", pickup=False):
+def quote(*items, zone="Dubai", pickup=False):
     lines = price_lines([(get(sku), qty, None) for sku, qty in items])
-    return lines, totals(lines, emirate, pickup)
+    return lines, totals(lines, zone, pickup)
 
 
 def test_small_order_pays_list_price():
     # 100 x 14.50 = 1,450.00; delivery 150; VAT 5% of 1,600 = 80
     lines, t = quote(("CEM-OPC-50", 100))
-    assert (lines[0].net_price, t.goods, t.delivery, t.vat, t.total) == (D("14.50"), D("1450.00"), D("150"), D("80.00"), D("1680.00"))
+    assert (lines[0].net_price, t.goods, t.delivery, t.tax, t.total) == (D("14.50"), D("1450.00"), D("150"), D("80.00"), D("1680.00"))
 
 
 def test_volume_discount_and_rounding():
     # list 2,900 + 4,750 = 7,650, so 3% off: 14.065 rounds to 14.07; 95 becomes 92.15
     lines, t = quote(("CEM-OPC-50", 200), ("PLY-MAR-18", 50))
     assert [line.net_price for line in lines] == [D("14.07"), D("92.15")]
-    assert (t.goods, t.saved, t.vat, t.total) == (D("7421.50"), D("228.50"), D("378.58"), D("7950.08"))
+    assert (t.goods, t.saved, t.tax, t.total) == (D("7421.50"), D("228.50"), D("378.58"), D("7950.08"))
 
 
 def test_discount_never_goes_below_the_margin_floor():
@@ -47,9 +47,9 @@ def test_every_product_keeps_its_margin_at_the_biggest_discount():
 
 def test_delivery():
     assert quote(("PLY-MAR-18", 120))[1].delivery == 0                             # over 10,000 in Dubai
-    assert quote(("PLY-MAR-18", 120), emirate="Fujairah")[1].delivery == D("350")  # but not in Fujairah
+    assert quote(("PLY-MAR-18", 120), zone="Fujairah")[1].delivery == D("350")  # but not in Fujairah
     assert quote(("CEM-OPC-50", 10), pickup=True)[1].delivery == 0
-    assert quote(("CEM-OPC-50", 10), emirate=None)[1].delivery is None
+    assert quote(("CEM-OPC-50", 10), zone=None)[1].delivery is None
 
 
 @pytest.mark.parametrize("sku, qty, unit, expected", [
