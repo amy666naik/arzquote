@@ -1,0 +1,77 @@
+"""The inquiry log: a small CRM table in SQLite. Every draft is saved, and a person's decision is saved with it."""
+
+from __future__ import annotations
+
+import os
+import sqlite3
+from contextlib import closing
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .models import Draft
+
+SCHEMA = """CREATE TABLE IF NOT EXISTS inquiries (
+    id INTEGER PRIMARY KEY, created_at TEXT NOT NULL, channel TEXT NOT NULL, sender TEXT NOT NULL,
+    language TEXT NOT NULL, message TEXT NOT NULL, status TEXT NOT NULL, total_aed TEXT, draft TEXT NOT NULL,
+    decision TEXT NOT NULL DEFAULT 'waiting', reply TEXT, edited INTEGER, decided_by TEXT, decided_at TEXT)"""
+
+
+class NotAllowed(ValueError):
+    """The draft can't be approved as it stands."""
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _db() -> sqlite3.Connection:
+    path = Path(os.getenv("ARZQUOTE_DB", "var/arzquote.db"))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(path)
+    db.row_factory = sqlite3.Row
+    db.execute(SCHEMA)
+    return db
+
+
+def add(draft: Draft, channel: str = "desk", sender: str = "") -> int:
+    with closing(_db()) as db, db:
+        row = db.execute(
+            "INSERT INTO inquiries (created_at, channel, sender, language, message, status, total_aed, draft) "
+            "VALUES (?,?,?,?,?,?,?,?)",
+            (_now(), channel, sender, draft.inquiry.language, draft.message, draft.status,
+             str(draft.totals.total) if draft.totals else None, draft.model_dump_json()))
+        return row.lastrowid
+
+
+def get(inquiry_id: int) -> dict | None:
+    with closing(_db()) as db:
+        row = db.execute("SELECT * FROM inquiries WHERE id = ?", (inquiry_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def approve(inquiry_id: int, reply: str, by: str, manager: bool = False) -> dict:
+    """Save the approved reply. Nothing is sent from here; sending is the next system's job."""
+    row = get(inquiry_id)
+    if row is None:
+        raise NotAllowed("There is no inquiry with that number.")
+    if row["decision"] != "waiting":
+        raise NotAllowed("This inquiry has already been decided.")
+    if not by.strip():
+        raise NotAllowed("Say who is approving it.")
+    draft = Draft.model_validate_json(row["draft"])
+    edited = reply.strip() != draft.reply.strip()
+    if draft.status == "not_a_quote":
+        raise NotAllowed("This message is not a price request.")
+    if draft.status == "stop" and not edited:
+        raise NotAllowed("This draft has a problem that must be fixed in the reply first.")
+    if any(f.level == "manager" for f in draft.flags) and not manager:
+        raise NotAllowed("A manager has to approve this one.")
+    with closing(_db()) as db, db:
+        db.execute("UPDATE inquiries SET decision='approved', reply=?, edited=?, decided_by=?, decided_at=? WHERE id=?",
+                   (reply, int(edited), by.strip(), _now(), inquiry_id))
+    return get(inquiry_id)
+
+
+def recent(limit: int = 200) -> list[dict]:
+    with closing(_db()) as db:
+        return [dict(r) for r in db.execute("SELECT * FROM inquiries ORDER BY id DESC LIMIT ?", (limit,))]

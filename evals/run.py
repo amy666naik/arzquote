@@ -1,0 +1,180 @@
+"""Score a reader against the labelled messages.
+
+    python -m evals.run                          rules reader on the held-out test messages
+    python -m evals.run --split dev              the messages the rules were written against
+    python -m evals.run --reader llm             the model set in .env (answers are cached, so a stopped run can resume)
+    python -m evals.run --check                  fail if the saved result no longer matches the code
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import statistics
+import sys
+import time
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+
+from rapidfuzz import fuzz
+
+from arzquote.catalog import DATA, get, to_selling_units
+from arzquote.env import load_env
+from arzquote.extract_llm import Settings
+from arzquote.models import Draft, ItemAsk
+from arzquote.pipeline import make_draft
+from arzquote.text import normalise
+
+RESULTS = Path(__file__).parent / "results"
+FIELDS = ("emirate", "pickup", "needed_by", "payment", "company", "trn")
+LANGS = ("en", "ar", "hi")
+
+
+def load(split: str) -> list[dict]:
+    rows = [json.loads(line) for line in (DATA / "golden.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [r for r in rows if r["split"] == split]
+
+
+def quantity(item: ItemAsk) -> int | float | None:
+    """The quantity in selling units, so '3 tons' and '282 bars' count as the same answer."""
+    if item.qty is None:
+        return None
+    product = get(item.sku) or get(item.candidates[0] if item.candidates else None)
+    if product is None:
+        return item.qty
+    return to_selling_units(product, Decimal(str(item.qty)), item.unit)
+
+
+def same_product(want: dict, item: ItemAsk) -> bool:
+    if "sku" in want:
+        return item.sku == want["sku"]
+    if "candidates" in want:
+        return not item.sku and set(item.candidates) == set(want["candidates"])
+    words = {w for w in re.findall(r"[^\W_]{3,}", normalise(want["unknown"]))}
+    return not item.sku and not item.candidates and bool(words & set(re.findall(r"[^\W_]{3,}", normalise(item.said))))
+
+
+def score(row: dict, draft: Draft) -> dict:
+    want, got = row["expect"], draft.inquiry
+    left, matched, right_qty, misses = list(got.items), 0, 0, []
+    for w in want["items"]:
+        name = w.get("sku") or w.get("unknown") or "/".join(w["candidates"])
+        hits = [i for i in left if same_product(w, i)]
+        hit = next((i for i in hits if quantity(i) == w["qty"]), hits[0] if hits else None)
+        if hit is None:
+            misses.append(f"missed {name}")
+            continue
+        left.remove(hit)
+        matched += 1
+        if quantity(hit) == w["qty"]:
+            right_qty += 1
+        else:
+            misses.append(f"{name}: read {quantity(hit)}, should be {w['qty']}")
+    misses += [f"added {i.sku or '/'.join(i.candidates) or i.said}" for i in left]
+    items_ok = not misses
+    intent_ok = got.intent == want["intent"]
+    if not intent_ok:
+        misses.append(f"read as '{got.intent}'")
+    fields = {}
+    for name in FIELDS:
+        a, b = want[name], getattr(got, name)
+        b = b.isoformat() if isinstance(b, date) else b
+        fields[name] = (a == b) if name != "company" or not (a and b) else fuzz.ratio(normalise(a), normalise(b)) >= 90
+        if not fields[name]:
+            misses.append(f"{name}: read {b}, should be {a}")
+    return {"id": row["id"], "lang": row["lang"], "text": row["text"], "ok": intent_ok and items_ok and all(fields.values()),
+            "intent_ok": intent_ok, "items_ok": items_ok, "wanted": len(want["items"]), "found": len(got.items),
+            "matched": matched, "right_qty": right_qty, "fields": fields, "misses": misses, "status": draft.status,
+            "unflagged": bool(draft.lines) and not items_ok and draft.status != "stop",
+            "ignored": want["intent"] == "quote" and got.intent == "other",
+            "removed": sum(f.code.startswith("invented") for f in draft.flags),
+            "read_by": draft.read_by, "ms": draft.ms, "tokens_in": draft.tokens_in, "tokens_out": draft.tokens_out}
+
+
+def summarise(scored: list[dict]) -> dict:
+    n = len(scored)
+    wanted, found, matched = (sum(s[k] for s in scored) for k in ("wanted", "found", "matched"))
+    precision, recall = matched / found if found else 0, matched / wanted if wanted else 0
+    share = lambda count, of: round(100 * count / of, 1) if of else None  # noqa: E731
+    return {
+        "messages": n,
+        "whole_message_right": sum(s["ok"] for s in scored), "whole_message_pct": share(sum(s["ok"] for s in scored), n),
+        "intent_pct": share(sum(s["intent_ok"] for s in scored), n),
+        "item_f1": round(100 * 2 * precision * recall / (precision + recall), 1) if precision + recall else 0.0,
+        "quantity_pct": share(sum(s["right_qty"] for s in scored), wanted),
+        "field_pct": {f: share(sum(s["fields"][f] for s in scored), n) for f in FIELDS},
+        "wrong_but_not_flagged": sum(s["unflagged"] for s in scored),
+        "requests_ignored": sum(s["ignored"] for s in scored),
+        "invented_values_removed": sum(s["removed"] for s in scored),
+    }
+
+
+def run(split: str, settings: Settings | None, per_minute: int) -> dict:
+    scored = []
+    for row in load(split):
+        start = time.monotonic()
+        draft = make_draft(row["text"], date.fromisoformat(row["received"]), settings, use_cache=True)
+        scored.append(score(row, draft))
+        if settings:
+            print(f"{row['id']}  {'right' if scored[-1]['ok'] else 'wrong'}  {draft.read_by}  {draft.ms} ms", flush=True)
+            if draft.ms > 50:                              # a cached answer needs no pause
+                time.sleep(max(0.0, 60 / per_minute - (time.monotonic() - start)))
+    out = {"reader": settings.model if settings else "rules", "split": split, "overall": summarise(scored),
+           "by_language": {lang: summarise([s for s in scored if s["lang"] == lang]) for lang in LANGS}}
+    if settings:
+        live = [s for s in scored if s["ms"] > 50]
+        out["model_unavailable"] = sum(s["read_by"] != settings.model for s in scored)
+        out["speed"] = {"p50_ms": round(statistics.median(s["ms"] for s in live)) if live else None,
+                        "slowest_ms": max((s["ms"] for s in live), default=None)}
+        out["tokens_per_message"] = {"in": round(statistics.mean(s["tokens_in"] for s in scored)),
+                                     "out": round(statistics.mean(s["tokens_out"] for s in scored))}
+    out["mistakes"] = [{"id": s["id"], "text": s["text"], "misses": s["misses"], "flagged": s["status"] == "stop"}
+                       for s in scored if not s["ok"]]
+    return out
+
+
+def show(result: dict) -> None:
+    print(f"\n{result['reader']} on the {result['split']} messages")
+    print(f"{'':12}{'messages':>9}{'all right':>11}{'items F1':>10}{'quantity':>10}{'unflagged':>11}{'ignored':>9}")
+    for name, s in [("all", result["overall"]), *result["by_language"].items()]:
+        print(f"{name:12}{s['messages']:>9}{s['whole_message_right']:>5} ({s['whole_message_pct']:.0f}%){s['item_f1']:>10}"
+              f"{s['quantity_pct']:>9}%{s['wrong_but_not_flagged']:>11}{s['requests_ignored']:>9}")
+    print("fields:", ", ".join(f"{k} {v}%" for k, v in result["overall"]["field_pct"].items()))
+    for m in result["mistakes"]:
+        print(f"  {m['id']}: {'; '.join(m['misses'])}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--reader", choices=("rules", "llm"), default="rules")
+    parser.add_argument("--split", choices=("dev", "test"), default="test")
+    parser.add_argument("--per-minute", type=int, default=10, help="most model calls per minute, for free-tier limits")
+    parser.add_argument("--check", action="store_true", help="compare with the saved result instead of saving")
+    args = parser.parse_args()
+    load_env()
+    settings = None
+    if args.reader == "llm":
+        settings = Settings.from_env()
+        if settings is None:
+            print("Set LLM_BASE_URL and LLM_MODEL in .env first. See .env.example.")
+            return 2
+    result = run(args.split, settings, args.per_minute)
+    show(result)
+    path = RESULTS / f"{args.reader}_{args.split}.json"
+    if args.check:
+        same = path.exists() and json.loads(path.read_text(encoding="utf-8")) == json.loads(json.dumps(result))
+        print("\nSaved result matches." if same else "\nThe saved result is out of date. Run this again without --check.")
+        return 0 if same else 1
+    if settings and result["model_unavailable"]:
+        print(f"\nNot saved: the model did not answer {result['model_unavailable']} messages, so the rules reader stood in. "
+              "Run the same command again later; finished messages are cached.")
+        return 1
+    path.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"\nSaved to {path}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
