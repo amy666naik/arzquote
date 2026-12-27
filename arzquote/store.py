@@ -77,8 +77,10 @@ def approve(inquiry_id: int, reply: str, by: str, checked: bool = False, manager
     if any(f.level == "manager" for f in draft.flags) and not manager:
         raise NotAllowed("A manager has to approve this one.")
     with closing(_db()) as db, db:
-        db.execute("UPDATE inquiries SET decision='approved', reply=?, edited=?, decided_by=?, decided_at=? WHERE id=?",
-                   (reply, int(edited), by.strip(), _now(), inquiry_id))
+        done = db.execute("UPDATE inquiries SET decision='approved', reply=?, edited=?, decided_by=?, decided_at=? "
+                          "WHERE id=? AND decision='waiting'", (reply, int(edited), by.strip(), _now(), inquiry_id))
+        if not done.rowcount:                         # two people pressed Approve at the same moment
+            raise NotAllowed("This inquiry has already been decided.")
     return get(inquiry_id)
 
 

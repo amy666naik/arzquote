@@ -17,7 +17,7 @@
    "company": 100.0,
    "trn": 100.0
   },
-  "wrong_but_not_flagged": 2,
+  "wrong_but_not_flagged": 1,
   "requests_ignored": 0,
   "false_alarms": 1,
   "invented_values_removed": 1
@@ -81,7 +81,7 @@
     "company": 100.0,
     "trn": 100.0
    },
-   "wrong_but_not_flagged": 1,
+   "wrong_but_not_flagged": 0,
    "requests_ignored": 0,
    "false_alarms": 0,
    "invented_values_removed": 0

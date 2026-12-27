@@ -1,4 +1,7 @@
-<img src="static/logo.svg" alt="ArzQuote" height="48">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="static/logo-dark.svg">
+  <img src="static/logo.svg" alt="ArzQuote" height="48">
+</picture>
 
 **A buyer sends a messy price request in Arabic, English or Hinglish. ArzQuote turns it into a checked quote in dirhams, ready for a person to approve.**
 
@@ -40,7 +43,7 @@ The test set has 84 made-up messages. 24 were used to write the rules. 36 clean 
 | Messages | Reader | All | English | Arabic | Hinglish and Urdu | Wrong items, no warning |
 |---|---|---|---|---|---|---|
 | Clean | Rules, no model | **32 of 36 (89%)** | 12 of 12 (100%) | 11 of 12 (92%) | 9 of 12 (75%) | 0 |
-| Messy | Rules, no model | **4 of 24 (17%)** | 1 of 8 (12%) | 2 of 8 (25%) | 1 of 8 (12%) | 2 |
+| Messy | Rules, no model | **4 of 24 (17%)** | 1 of 8 (12%) | 2 of 8 (25%) | 1 of 8 (12%) | 1 |
 <!-- results:end -->
 
 Rules work until people write the way people really write. That gap is the case for paying for a model.
@@ -58,7 +61,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-It works without a key, using the rules. For messy messages, copy `.env.example` to `.env` and add a model. Any OpenAI-compatible endpoint works, including Gemini's free tier or Ollama on your own laptop. Then score it:
+You need Python 3.12 or newer. It works without a key, using the rules. For messy messages, copy `.env.example` to `.env` and add a model. Any OpenAI-compatible endpoint works, including Gemini's free tier or Ollama on your own laptop. Then score it:
 
 ```bash
 python -m evals.run --reader llm --split test

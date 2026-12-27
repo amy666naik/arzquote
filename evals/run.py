@@ -78,6 +78,7 @@ def score(row: dict, draft: Draft) -> dict:
             misses.append(f"{name}: read {quantity(hit)}, should be {w['qty']}")
     misses += [f"added {i.sku or '/'.join(i.candidates) or i.said}" for i in left]
     items_ok = not misses
+    unasked = [m for m in misses if ": read None," not in m]      # a missing quantity is asked for, so it can't slip through
     intent_ok = got.intent == want["intent"]
     if not intent_ok:
         misses.append(f"read as '{got.intent}'")
@@ -91,7 +92,7 @@ def score(row: dict, draft: Draft) -> dict:
     return {"id": row["id"], "lang": row["lang"], "text": row["text"], "ok": intent_ok and items_ok and all(fields.values()),
             "intent_ok": intent_ok, "items_ok": items_ok, "wanted": len(want["items"]), "found": len(got.items),
             "matched": matched, "right_qty": right_qty, "fields": fields, "misses": misses, "status": draft.status,
-            "unflagged": bool(draft.lines) and not items_ok and draft.status != "check",
+            "unflagged": bool(draft.lines) and bool(unasked) and draft.status != "check",
             "false_alarm": items_ok and any(f.code in READING_FLAGS for f in draft.flags),
             "ignored": want["intent"] == "quote" and got.intent == "other",
             "removed": sum(f.code.startswith("invented") for f in draft.flags),

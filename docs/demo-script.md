@@ -22,6 +22,6 @@ Open the app on the Desk page. Pick each example from the list.
 
 **How do you know it works?** By scoring it on messages with known answers, in each language, with the mistakes listed. The next step is the customer's own messages.
 
-**What does it get wrong?** The rules fail on typos, slang, changes of mind and Urdu script. Two of the messy messages gave a wrong quote with no warning, which is why a person approves each one.
+**What does it get wrong?** The rules fail on typos, slang, changes of mind and Urdu script. One messy message got a wrong quote with no warning: the buyer wrote "the green gypsum board, not the normal one", and the rules picked the normal one. That is why a person approves every quote.
 
 **What would it take to go live?** Connecting their price list, adding accounts, and a pilot. The WhatsApp webhook is written, but it hasn't been tested with a live number.
