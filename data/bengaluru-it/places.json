@@ -1,0 +1,115 @@
+{
+ "note": "Area names buyers use instead of a city. A city named in the message always beats an area.",
+ "zones": {
+  "Bengaluru": [
+   "bengaluru",
+   "bangalore",
+   "banglore",
+   "blr"
+  ],
+  "Mysuru": [
+   "mysuru",
+   "mysore"
+  ],
+  "Mangaluru": [
+   "mangaluru",
+   "mangalore"
+  ],
+  "Hubballi": [
+   "hubballi",
+   "hubli"
+  ],
+  "Belagavi": [
+   "belagavi",
+   "belgaum"
+  ],
+  "Chennai": [
+   "chennai",
+   "madras"
+  ],
+  "Hyderabad": [
+   "hyderabad",
+   "hyd"
+  ],
+  "Pune": [
+   "pune",
+   "poona"
+  ],
+  "Mumbai": [
+   "mumbai",
+   "bombay"
+  ]
+ },
+ "areas": {
+  "Bengaluru": [
+   "whitefield",
+   "koramangala",
+   "indiranagar",
+   "hsr layout",
+   "hsr",
+   "electronic city",
+   "marathahalli",
+   "bellandur",
+   "jayanagar",
+   "jp nagar",
+   "mg road",
+   "peenya",
+   "yelahanka",
+   "hebbal",
+   "btm layout",
+   "malleshwaram",
+   "rajajinagar",
+   "sarjapur",
+   "kr puram",
+   "sp road"
+  ],
+  "Mysuru": [
+   "vijayanagar mysuru",
+   "hebbal industrial area mysuru"
+  ],
+  "Mangaluru": [
+   "surathkal",
+   "kankanady"
+  ],
+  "Hubballi": [
+   "gokul road",
+   "vidyanagar hubli"
+  ],
+  "Belagavi": [
+   "tilakwadi",
+   "udyambag"
+  ],
+  "Chennai": [
+   "omr",
+   "guindy",
+   "t nagar",
+   "velachery",
+   "sholinganallur"
+  ],
+  "Hyderabad": [
+   "gachibowli",
+   "hitec city",
+   "madhapur",
+   "begumpet",
+   "kondapur"
+  ],
+  "Pune": [
+   "hinjewadi",
+   "hinjawadi",
+   "kharadi",
+   "hadapsar",
+   "viman nagar",
+   "baner",
+   "magarpatta"
+  ],
+  "Mumbai": [
+   "andheri",
+   "powai",
+   "bkc",
+   "bandra",
+   "lower parel",
+   "navi mumbai",
+   "vashi"
+  ]
+ }
+}

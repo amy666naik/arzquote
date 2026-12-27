@@ -1,0 +1,675 @@
+{
+ "note": "Fictional catalogue. Product types are typical of an IT dealer; every price, cost and stock level is invented.",
+ "families": [
+  {
+   "key": "keyboard",
+   "name": {
+    "en": "keyboard"
+   },
+   "aliases": [
+    "keyboard",
+    "keyboards",
+    "key board"
+   ],
+   "question": {
+    "en": "Do you need wired or wireless keyboards?",
+    "hi": "Keyboard wired chahiye ya wireless?"
+   },
+   "products": [
+    {
+     "sku": "KBD-USB",
+     "words": [
+      "wired",
+      "usb"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "Wired keyboard, USB"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "420.00",
+     "cost": "340.00",
+     "stock": 400,
+     "lead_days": 1,
+     "contains": {},
+     "packs": {}
+    },
+    {
+     "sku": "KBD-WLS",
+     "words": [
+      "wireless",
+      "bluetooth",
+      "cordless"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "Wireless keyboard"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "990.00",
+     "cost": "810.00",
+     "stock": 220,
+     "lead_days": 2,
+     "contains": {},
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "mouse",
+   "name": {
+    "en": "mouse"
+   },
+   "aliases": [
+    "mouse",
+    "mice",
+    "mouses"
+   ],
+   "question": {
+    "en": "Do you need wired or wireless mice?",
+    "hi": "Mouse wired chahiye ya wireless?"
+   },
+   "products": [
+    {
+     "sku": "MSE-USB",
+     "words": [
+      "wired",
+      "usb"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "Wired mouse, USB"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "240.00",
+     "cost": "185.00",
+     "stock": 500,
+     "lead_days": 1,
+     "contains": {},
+     "packs": {}
+    },
+    {
+     "sku": "MSE-WLS",
+     "words": [
+      "wireless",
+      "bluetooth",
+      "cordless"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "Wireless mouse"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "560.00",
+     "cost": "440.00",
+     "stock": 300,
+     "lead_days": 2,
+     "contains": {},
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "monitor",
+   "name": {
+    "en": "monitor"
+   },
+   "aliases": [
+    "monitor",
+    "monitors",
+    "led monitor",
+    "computer screen"
+   ],
+   "question": {
+    "en": "Which monitor size do you need: 22, 24 or 27 inch?",
+    "hi": "Monitor ka size kya chahiye: 22, 24 ya 27 inch?"
+   },
+   "products": [
+    {
+     "sku": "MON-22",
+     "words": [],
+     "sizes_mm": [
+      550
+     ],
+     "name": {
+      "en": "Monitor, 22 inch"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "6800.00",
+     "cost": "6150.00",
+     "stock": 60,
+     "lead_days": 2,
+     "contains": {},
+     "packs": {}
+    },
+    {
+     "sku": "MON-24",
+     "words": [],
+     "sizes_mm": [
+      600
+     ],
+     "name": {
+      "en": "Monitor, 24 inch"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "8700.00",
+     "cost": "7900.00",
+     "stock": 80,
+     "lead_days": 2,
+     "contains": {},
+     "packs": {}
+    },
+    {
+     "sku": "MON-27",
+     "words": [],
+     "sizes_mm": [
+      675
+     ],
+     "name": {
+      "en": "Monitor, 27 inch"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "13200.00",
+     "cost": "12100.00",
+     "stock": 30,
+     "lead_days": 4,
+     "contains": {},
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "ssd",
+   "name": {
+    "en": "SSD"
+   },
+   "aliases": [
+    "ssd",
+    "ssds",
+    "solid state drive"
+   ],
+   "question": {
+    "en": "Which SSD do you need: 512 GB or 1 TB?",
+    "hi": "SSD kaunsa chahiye: 512 GB ya 1 TB?"
+   },
+   "products": [
+    {
+     "sku": "SSD-512",
+     "words": [
+      "512gb",
+      "512 gb",
+      "512"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "SSD, 512 GB"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "3300.00",
+     "cost": "2950.00",
+     "stock": 150,
+     "lead_days": 1,
+     "contains": {},
+     "packs": {}
+    },
+    {
+     "sku": "SSD-1TB",
+     "words": [
+      "1tb",
+      "1 tb"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "SSD, 1 TB"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "5600.00",
+     "cost": "5050.00",
+     "stock": 90,
+     "lead_days": 2,
+     "contains": {},
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "ram",
+   "name": {
+    "en": "RAM"
+   },
+   "aliases": [
+    "ram",
+    "ddr4 ram",
+    "memory module"
+   ],
+   "question": {
+    "en": "Which RAM do you need: 8 GB or 16 GB?",
+    "hi": "RAM kitna chahiye: 8 GB ya 16 GB?"
+   },
+   "products": [
+    {
+     "sku": "RAM-8",
+     "words": [
+      "8gb",
+      "8 gb"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "RAM, DDR4, 8 GB"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "1750.00",
+     "cost": "1560.00",
+     "stock": 200,
+     "lead_days": 1,
+     "contains": {},
+     "packs": {}
+    },
+    {
+     "sku": "RAM-16",
+     "words": [
+      "16gb",
+      "16 gb"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "RAM, DDR4, 16 GB"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "3200.00",
+     "cost": "2880.00",
+     "stock": 120,
+     "lead_days": 2,
+     "contains": {},
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "hdmi",
+   "name": {
+    "en": "HDMI cable"
+   },
+   "aliases": [
+    "hdmi cable",
+    "hdmi cord",
+    "hdmi"
+   ],
+   "products": [
+    {
+     "sku": "CBL-HDMI",
+     "words": [],
+     "sizes_mm": [],
+     "name": {
+      "en": "HDMI cable, 1.5 m"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "190.00",
+     "cost": "120.00",
+     "stock": 600,
+     "lead_days": 1,
+     "contains": {},
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "lan",
+   "name": {
+    "en": "LAN cable"
+   },
+   "aliases": [
+    "lan cable",
+    "ethernet cable",
+    "network cable",
+    "patch cord",
+    "cat6 cable",
+    "cat 6 cable",
+    "cat6"
+   ],
+   "products": [
+    {
+     "sku": "CBL-LAN",
+     "words": [
+      "cat6",
+      "cat 6"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "LAN cable, Cat6, 3 m"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "160.00",
+     "cost": "100.00",
+     "stock": 700,
+     "lead_days": 1,
+     "contains": {},
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "headset",
+   "name": {
+    "en": "headset"
+   },
+   "aliases": [
+    "headset",
+    "headsets",
+    "headphone",
+    "headphones"
+   ],
+   "products": [
+    {
+     "sku": "HDS-USB",
+     "words": [],
+     "sizes_mm": [],
+     "name": {
+      "en": "USB headset with mic"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "1350.00",
+     "cost": "1090.00",
+     "stock": 140,
+     "lead_days": 2,
+     "contains": {},
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "webcam",
+   "name": {
+    "en": "webcam"
+   },
+   "aliases": [
+    "webcam",
+    "webcams",
+    "web cam",
+    "web camera"
+   ],
+   "products": [
+    {
+     "sku": "WBC-1080",
+     "words": [],
+     "sizes_mm": [],
+     "name": {
+      "en": "Webcam, 1080p"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "1650.00",
+     "cost": "1350.00",
+     "stock": 90,
+     "lead_days": 2,
+     "contains": {},
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "stand",
+   "name": {
+    "en": "laptop stand"
+   },
+   "aliases": [
+    "laptop stand",
+    "laptop riser"
+   ],
+   "products": [
+    {
+     "sku": "STD-LAP",
+     "words": [],
+     "sizes_mm": [],
+     "name": {
+      "en": "Laptop stand, aluminium"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "780.00",
+     "cost": "560.00",
+     "stock": 160,
+     "lead_days": 2,
+     "contains": {},
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "router",
+   "name": {
+    "en": "router"
+   },
+   "aliases": [
+    "router",
+    "routers",
+    "wifi router",
+    "wi-fi router"
+   ],
+   "products": [
+    {
+     "sku": "RTR-DUAL",
+     "words": [],
+     "sizes_mm": [],
+     "name": {
+      "en": "Wi-Fi router, dual band"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "2300.00",
+     "cost": "1980.00",
+     "stock": 70,
+     "lead_days": 2,
+     "contains": {},
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "ups",
+   "name": {
+    "en": "UPS"
+   },
+   "aliases": [
+    "ups",
+    "battery backup"
+   ],
+   "question": {
+    "en": "Which UPS do you need: 600 VA or 1100 VA?",
+    "hi": "UPS kaunsa chahiye: 600 VA ya 1100 VA?"
+   },
+   "products": [
+    {
+     "sku": "UPS-600",
+     "words": [
+      "600va",
+      "600 va"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "UPS, 600 VA"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "2900.00",
+     "cost": "2600.00",
+     "stock": 60,
+     "lead_days": 2,
+     "contains": {},
+     "packs": {}
+    },
+    {
+     "sku": "UPS-1100",
+     "words": [
+      "1100va",
+      "1100 va"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "UPS, 1100 VA"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "5400.00",
+     "cost": "4850.00",
+     "stock": 35,
+     "lead_days": 3,
+     "contains": {},
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "toner",
+   "name": {
+    "en": "toner cartridge"
+   },
+   "aliases": [
+    "toner cartridge",
+    "toner",
+    "toners",
+    "cartridge"
+   ],
+   "question": {
+    "en": "Which toner do you need: 12A or 88A?",
+    "hi": "Toner kaunsa chahiye: 12A ya 88A?"
+   },
+   "products": [
+    {
+     "sku": "TNR-12A",
+     "words": [
+      "12a"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "Toner cartridge 12A, black"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "850.00",
+     "cost": "640.00",
+     "stock": 180,
+     "lead_days": 1,
+     "contains": {},
+     "packs": {}
+    },
+    {
+     "sku": "TNR-88A",
+     "words": [
+      "88a"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "Toner cartridge 88A, black"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "820.00",
+     "cost": "610.00",
+     "stock": 180,
+     "lead_days": 1,
+     "contains": {},
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "printer",
+   "name": {
+    "en": "printer"
+   },
+   "aliases": [
+    "printer",
+    "printers"
+   ],
+   "question": {
+    "en": "Which printer do you need: laser or ink tank?",
+    "hi": "Printer kaunsa chahiye: laser ya ink tank?"
+   },
+   "products": [
+    {
+     "sku": "PRN-LAS",
+     "words": [
+      "laser"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "Laser printer, black and white"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "14500.00",
+     "cost": "13300.00",
+     "stock": 25,
+     "lead_days": 3,
+     "contains": {},
+     "packs": {}
+    },
+    {
+     "sku": "PRN-INK",
+     "words": [
+      "ink tank",
+      "inktank",
+      "ink"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "Ink tank printer, colour"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "16800.00",
+     "cost": "15500.00",
+     "stock": 20,
+     "lead_days": 3,
+     "contains": {},
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "extension",
+   "name": {
+    "en": "extension board"
+   },
+   "aliases": [
+    "extension board",
+    "extension cord",
+    "spike guard",
+    "power strip"
+   ],
+   "products": [
+    {
+     "sku": "EXT-4",
+     "words": [],
+     "sizes_mm": [],
+     "name": {
+      "en": "Extension board, 4 sockets"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "520.00",
+     "cost": "390.00",
+     "stock": 250,
+     "lead_days": 1,
+     "contains": {},
+     "packs": {}
+    }
+   ]
+  }
+ ]
+}
