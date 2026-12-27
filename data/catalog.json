@@ -1,0 +1,953 @@
+{
+ "note": "Fictional catalogue. Product types are typical of a UAE building-materials trader; every price, cost and stock level is invented.",
+ "currency": "AED",
+ "families": [
+  {
+   "key": "cement",
+   "name": {
+    "en": "cement",
+    "ar": "الأسمنت",
+    "hi": "cement"
+   },
+   "aliases": [
+    "cement",
+    "portland cement",
+    "simint",
+    "اسمنت",
+    "سمنت"
+   ],
+   "question": {
+    "en": "Which cement do you need: ordinary (OPC) or sulphate-resistant (SRC)?",
+    "ar": "أي نوع أسمنت تحتاج: عادي (OPC) أم مقاوم للكبريتات (SRC)؟",
+    "hi": "Cement kaunsa chahiye: normal (OPC) ya sulphate resistant (SRC)?"
+   },
+   "products": [
+    {
+     "sku": "CEM-OPC-50",
+     "words": [
+      "opc",
+      "ordinary",
+      "normal",
+      "sada",
+      "عادي",
+      "بورتلاندي"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "Ordinary Portland cement (OPC), 50 kg bag",
+      "ar": "أسمنت بورتلاندي عادي (OPC)، كيس 50 كجم",
+      "hi": "OPC cement, 50 kg bag"
+     },
+     "unit": "bag",
+     "uom_code": "XBG",
+     "price": "14.50",
+     "cost": "12.60",
+     "stock": 6000,
+     "lead_days": 2,
+     "contains": {
+      "kg": "50",
+      "ton": "0.05"
+     },
+     "packs": {}
+    },
+    {
+     "sku": "CEM-SRC-50",
+     "words": [
+      "src",
+      "sulphate",
+      "sulfate",
+      "resistant",
+      "مقاوم"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "Sulphate-resistant cement (SRC), 50 kg bag",
+      "ar": "أسمنت مقاوم للكبريتات (SRC)، كيس 50 كجم",
+      "hi": "SRC cement, 50 kg bag"
+     },
+     "unit": "bag",
+     "uom_code": "XBG",
+     "price": "16.00",
+     "cost": "13.90",
+     "stock": 2500,
+     "lead_days": 3,
+     "contains": {
+      "kg": "50",
+      "ton": "0.05"
+     },
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "gypsum_board",
+   "name": {
+    "en": "gypsum board",
+    "ar": "ألواح الجبس",
+    "hi": "gypsum board"
+   },
+   "aliases": [
+    "gypsum board",
+    "gypsum",
+    "gyp board",
+    "gypsum sheet",
+    "drywall",
+    "plasterboard",
+    "plaster board",
+    "جبس بورد",
+    "جبسم بورد",
+    "لوح جبس",
+    "الواح جبس",
+    "جبس"
+   ],
+   "default_sku": "GYP-STD-12",
+   "question": {
+    "en": "Which gypsum board do you need: standard or moisture-resistant (green)?",
+    "ar": "أي لوح جبس تحتاج: عادي أم أخضر مقاوم للرطوبة؟",
+    "hi": "Gypsum board kaunsa chahiye: normal ya green (moisture resistant)?"
+   },
+   "products": [
+    {
+     "sku": "GYP-STD-12",
+     "words": [
+      "standard",
+      "normal",
+      "regular",
+      "sada",
+      "عادي"
+     ],
+     "sizes_mm": [
+      12.5,
+      12
+     ],
+     "name": {
+      "en": "Gypsum board, standard, 12.5 mm, 1200 x 2400",
+      "ar": "لوح جبس عادي 12.5 ملم، 1200×2400",
+      "hi": "Gypsum board normal, 12.5 mm, 1200 x 2400"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "21.00",
+     "cost": "17.40",
+     "stock": 1800,
+     "lead_days": 2,
+     "contains": {
+      "sqm": "2.88"
+     },
+     "packs": {}
+    },
+    {
+     "sku": "GYP-MR-12",
+     "words": [
+      "mr",
+      "moisture",
+      "resistant",
+      "green",
+      "hara",
+      "اخضر",
+      "خضراء",
+      "مقاوم",
+      "رطوبه"
+     ],
+     "sizes_mm": [
+      12.5,
+      12
+     ],
+     "name": {
+      "en": "Gypsum board, moisture-resistant (green), 12.5 mm, 1200 x 2400",
+      "ar": "لوح جبس أخضر مقاوم للرطوبة 12.5 ملم، 1200×2400",
+      "hi": "Gypsum board green (moisture resistant), 12.5 mm, 1200 x 2400"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "29.00",
+     "cost": "24.20",
+     "stock": 700,
+     "lead_days": 4,
+     "contains": {
+      "sqm": "2.88"
+     },
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "hollow_block",
+   "name": {
+    "en": "hollow block",
+    "ar": "الطابوق المفرغ",
+    "hi": "hollow block"
+   },
+   "aliases": [
+    "hollow block",
+    "hollow blocks",
+    "concrete block",
+    "block",
+    "blocks",
+    "طابوق",
+    "طابوقه",
+    "بلوك"
+   ],
+   "question": {
+    "en": "Which block size do you need: 20 cm (8 inch) or 15 cm (6 inch)?",
+    "ar": "أي مقاس طابوق تحتاج: 20 سم (8 إنش) أم 15 سم (6 إنش)؟",
+    "hi": "Block ka size kya chahiye: 20 cm (8 inch) ya 15 cm (6 inch)?"
+   },
+   "products": [
+    {
+     "sku": "BLK-HOL-20",
+     "words": [],
+     "sizes_mm": [
+      200
+     ],
+     "name": {
+      "en": "Hollow concrete block, 20 cm (8 inch)",
+      "ar": "طابوق مفرغ 20 سم (8 إنش)",
+      "hi": "Hollow block 20 cm (8 inch)"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "3.20",
+     "cost": "2.60",
+     "stock": 20000,
+     "lead_days": 2,
+     "contains": {
+      "sqm": "0.08"
+     },
+     "packs": {}
+    },
+    {
+     "sku": "BLK-HOL-15",
+     "words": [],
+     "sizes_mm": [
+      150
+     ],
+     "name": {
+      "en": "Hollow concrete block, 15 cm (6 inch)",
+      "ar": "طابوق مفرغ 15 سم (6 إنش)",
+      "hi": "Hollow block 15 cm (6 inch)"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "2.70",
+     "cost": "2.20",
+     "stock": 15000,
+     "lead_days": 2,
+     "contains": {
+      "sqm": "0.08"
+     },
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "rebar",
+   "name": {
+    "en": "steel rebar",
+    "ar": "حديد التسليح",
+    "hi": "sariya"
+   },
+   "aliases": [
+    "rebar",
+    "steel rebar",
+    "steel bar",
+    "reinforcement bar",
+    "deformed bar",
+    "sariya",
+    "saria",
+    "حديد تسليح",
+    "حديد"
+   ],
+   "question": {
+    "en": "Which rebar size do you need: 12 mm or 16 mm?",
+    "ar": "أي قطر حديد تحتاج: 12 ملم أم 16 ملم؟",
+    "hi": "Sariya ka size kya chahiye: 12 mm ya 16 mm?"
+   },
+   "products": [
+    {
+     "sku": "RBR-12",
+     "words": [],
+     "sizes_mm": [
+      12
+     ],
+     "name": {
+      "en": "Steel rebar 12 mm x 12 m",
+      "ar": "حديد تسليح 12 ملم × 12 م",
+      "hi": "Sariya 12 mm x 12 m"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "27.00",
+     "cost": "24.10",
+     "stock": 2200,
+     "lead_days": 3,
+     "contains": {
+      "kg": "10.656",
+      "ton": "0.010656"
+     },
+     "packs": {}
+    },
+    {
+     "sku": "RBR-16",
+     "words": [],
+     "sizes_mm": [
+      16
+     ],
+     "name": {
+      "en": "Steel rebar 16 mm x 12 m",
+      "ar": "حديد تسليح 16 ملم × 12 م",
+      "hi": "Sariya 16 mm x 12 m"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "47.50",
+     "cost": "42.60",
+     "stock": 1200,
+     "lead_days": 3,
+     "contains": {
+      "kg": "18.96",
+      "ton": "0.01896"
+     },
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "plywood",
+   "name": {
+    "en": "plywood",
+    "ar": "البلايوود",
+    "hi": "plywood"
+   },
+   "aliases": [
+    "plywood",
+    "ply wood",
+    "ply",
+    "بلايوود",
+    "بلاي وود",
+    "بليوود"
+   ],
+   "question": {
+    "en": "Which plywood do you need: marine 18 mm or commercial 12 mm?",
+    "ar": "أي بلايوود تحتاج: مارين 18 ملم أم تجاري 12 ملم؟",
+    "hi": "Plywood kaunsa chahiye: marine 18 mm ya commercial 12 mm?"
+   },
+   "products": [
+    {
+     "sku": "PLY-MAR-18",
+     "words": [
+      "marine",
+      "مارين",
+      "بحري"
+     ],
+     "sizes_mm": [
+      18
+     ],
+     "name": {
+      "en": "Marine plywood 18 mm, 1220 x 2440",
+      "ar": "بلايوود مارين 18 ملم، 1220×2440",
+      "hi": "Marine plywood 18 mm, 1220 x 2440"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "95.00",
+     "cost": "79.00",
+     "stock": 600,
+     "lead_days": 5,
+     "contains": {
+      "sqm": "2.9768"
+     },
+     "packs": {}
+    },
+    {
+     "sku": "PLY-COM-12",
+     "words": [
+      "commercial",
+      "تجاري"
+     ],
+     "sizes_mm": [
+      12
+     ],
+     "name": {
+      "en": "Commercial plywood 12 mm, 1220 x 2440",
+      "ar": "بلايوود تجاري 12 ملم، 1220×2440",
+      "hi": "Commercial plywood 12 mm, 1220 x 2440"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "48.00",
+     "cost": "39.50",
+     "stock": 900,
+     "lead_days": 4,
+     "contains": {
+      "sqm": "2.9768"
+     },
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "tile_adhesive",
+   "name": {
+    "en": "tile adhesive",
+    "ar": "غراء البلاط",
+    "hi": "tile adhesive"
+   },
+   "aliases": [
+    "tile adhesive",
+    "tile glue",
+    "tile gum",
+    "tile lagane wala gum",
+    "tile fix",
+    "adhesive",
+    "غراء بلاط",
+    "غراء سيراميك",
+    "لاصق بلاط",
+    "لاصق سيراميك"
+   ],
+   "products": [
+    {
+     "sku": "TAD-C2-20",
+     "words": [],
+     "sizes_mm": [],
+     "name": {
+      "en": "Tile adhesive C2TE, 20 kg bag",
+      "ar": "غراء بلاط C2TE، كيس 20 كجم",
+      "hi": "Tile adhesive C2TE, 20 kg bag"
+     },
+     "unit": "bag",
+     "uom_code": "XBG",
+     "price": "24.00",
+     "cost": "18.90",
+     "stock": 1500,
+     "lead_days": 2,
+     "contains": {
+      "kg": "20",
+      "ton": "0.02"
+     },
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "tile_grout",
+   "name": {
+    "en": "tile grout",
+    "ar": "ترويبة البلاط",
+    "hi": "tile grout"
+   },
+   "aliases": [
+    "tile grout",
+    "white grout",
+    "grout",
+    "ترويبه",
+    "جراوت",
+    "روبه"
+   ],
+   "products": [
+    {
+     "sku": "GRT-WHT-5",
+     "words": [
+      "white",
+      "safed",
+      "ابيض",
+      "بيضاء"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "Tile grout, white, 5 kg bag",
+      "ar": "ترويبة بيضاء، كيس 5 كجم",
+      "hi": "Tile grout white, 5 kg bag"
+     },
+     "unit": "bag",
+     "uom_code": "XBG",
+     "price": "18.00",
+     "cost": "13.80",
+     "stock": 800,
+     "lead_days": 2,
+     "contains": {
+      "kg": "5"
+     },
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "paint",
+   "name": {
+    "en": "paint",
+    "ar": "الصبغ",
+    "hi": "paint"
+   },
+   "aliases": [
+    "paint",
+    "emulsion",
+    "emulsion paint",
+    "صبغ",
+    "دهان",
+    "اصباغ"
+   ],
+   "question": {
+    "en": "Is the paint for interior or exterior walls?",
+    "ar": "هل الصبغ للجدران الداخلية أم الخارجية؟",
+    "hi": "Paint andar ke liye chahiye ya bahar ke liye (interior ya exterior)?"
+   },
+   "products": [
+    {
+     "sku": "PNT-EMW-18",
+     "words": [
+      "interior",
+      "internal",
+      "indoor",
+      "emulsion",
+      "andar",
+      "داخلي"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "Interior emulsion paint, white, 18 L drum",
+      "ar": "صبغ داخلي أبيض، درام 18 لتر",
+      "hi": "Interior paint white, 18 L drum"
+     },
+     "unit": "drum",
+     "uom_code": "XDR",
+     "price": "135.00",
+     "cost": "108.00",
+     "stock": 400,
+     "lead_days": 3,
+     "contains": {
+      "litre": "18"
+     },
+     "packs": {}
+    },
+    {
+     "sku": "PNT-EXT-18",
+     "words": [
+      "exterior",
+      "external",
+      "outdoor",
+      "bahar",
+      "weather",
+      "خارجي"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "Exterior paint, white, 18 L drum",
+      "ar": "صبغ خارجي أبيض، درام 18 لتر",
+      "hi": "Exterior paint white, 18 L drum"
+     },
+     "unit": "drum",
+     "uom_code": "XDR",
+     "price": "210.00",
+     "cost": "168.00",
+     "stock": 260,
+     "lead_days": 3,
+     "contains": {
+      "litre": "18"
+     },
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "conduit",
+   "name": {
+    "en": "PVC conduit",
+    "ar": "مواسير الكهرباء",
+    "hi": "conduit pipe"
+   },
+   "aliases": [
+    "pvc conduit",
+    "conduit",
+    "conduit pipe",
+    "electrical pipe",
+    "bijli ka pipe",
+    "ماسوره كهرباء",
+    "مواسير كهرباء",
+    "بايب كهرباء",
+    "كوندويت"
+   ],
+   "question": {
+    "en": "Which conduit size do you need: 20 mm or 25 mm?",
+    "ar": "أي مقاس ماسورة كهرباء تحتاج: 20 ملم أم 25 ملم؟",
+    "hi": "Conduit ka size kya chahiye: 20 mm ya 25 mm?"
+   },
+   "products": [
+    {
+     "sku": "PVC-CON-20",
+     "words": [],
+     "sizes_mm": [
+      20
+     ],
+     "name": {
+      "en": "PVC conduit 20 mm x 3 m",
+      "ar": "ماسورة كهرباء 20 ملم × 3 م",
+      "hi": "PVC conduit 20 mm x 3 m"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "4.20",
+     "cost": "3.10",
+     "stock": 5000,
+     "lead_days": 2,
+     "contains": {
+      "m": "3"
+     },
+     "packs": {}
+    },
+    {
+     "sku": "PVC-CON-25",
+     "words": [],
+     "sizes_mm": [
+      25
+     ],
+     "name": {
+      "en": "PVC conduit 25 mm x 3 m",
+      "ar": "ماسورة كهرباء 25 ملم × 3 م",
+      "hi": "PVC conduit 25 mm x 3 m"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "5.60",
+     "cost": "4.20",
+     "stock": 4000,
+     "lead_days": 2,
+     "contains": {
+      "m": "3"
+     },
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "ppr_pipe",
+   "name": {
+    "en": "PPR pipe",
+    "ar": "أنابيب PPR",
+    "hi": "PPR pipe"
+   },
+   "aliases": [
+    "ppr pipe",
+    "ppr",
+    "pp-r",
+    "paani ka pipe",
+    "بايب بي بي ار",
+    "ماسوره بي بي ار",
+    "بي بي ار"
+   ],
+   "products": [
+    {
+     "sku": "PPR-25-PN20",
+     "words": [],
+     "sizes_mm": [
+      25
+     ],
+     "name": {
+      "en": "PPR pipe 25 mm PN20 x 4 m",
+      "ar": "أنبوب PPR ‏25 ملم PN20 × 4 م",
+      "hi": "PPR pipe 25 mm PN20 x 4 m"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "14.50",
+     "cost": "11.20",
+     "stock": 1600,
+     "lead_days": 3,
+     "contains": {
+      "m": "4"
+     },
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "cable_tray",
+   "name": {
+    "en": "cable tray",
+    "ar": "حوامل الكابلات",
+    "hi": "cable tray"
+   },
+   "aliases": [
+    "cable tray",
+    "gi cable tray",
+    "tray",
+    "كيبل تري",
+    "كابل تري",
+    "حامل كابلات",
+    "حوامل كابلات"
+   ],
+   "products": [
+    {
+     "sku": "CBT-300",
+     "words": [],
+     "sizes_mm": [
+      300
+     ],
+     "name": {
+      "en": "GI cable tray 300 mm x 3 m",
+      "ar": "كيبل تري مجلفن 300 ملم × 3 م",
+      "hi": "GI cable tray 300 mm x 3 m"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "68.00",
+     "cost": "54.50",
+     "stock": 320,
+     "lead_days": 6,
+     "contains": {
+      "m": "3"
+     },
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "led_panel",
+   "name": {
+    "en": "LED panel light",
+    "ar": "لوحات الإضاءة LED",
+    "hi": "LED panel"
+   },
+   "aliases": [
+    "led panel",
+    "led panel light",
+    "panel light",
+    "led light",
+    "لوحه ليد",
+    "لوحات ليد",
+    "ليد بنل",
+    "اضاءه ليد"
+   ],
+   "products": [
+    {
+     "sku": "LED-6060-40",
+     "words": [],
+     "sizes_mm": [
+      600
+     ],
+     "name": {
+      "en": "LED panel light 60 x 60 cm, 40 W",
+      "ar": "لوحة إضاءة LED ‏60×60 سم، 40 واط",
+      "hi": "LED panel 60 x 60 cm, 40 W"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "39.00",
+     "cost": "29.00",
+     "stock": 1100,
+     "lead_days": 4,
+     "contains": {},
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "safety_helmet",
+   "name": {
+    "en": "safety helmet",
+    "ar": "خوذ السلامة",
+    "hi": "safety helmet"
+   },
+   "aliases": [
+    "safety helmet",
+    "helmet",
+    "helmets",
+    "hard hat",
+    "safety topi",
+    "خوذه سلامه",
+    "خوذه",
+    "خوذ"
+   ],
+   "products": [
+    {
+     "sku": "HLM-SAF",
+     "words": [
+      "white",
+      "ابيض",
+      "بيضاء"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "Safety helmet, white",
+      "ar": "خوذة سلامة بيضاء",
+      "hi": "Safety helmet white"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "12.00",
+     "cost": "8.20",
+     "stock": 900,
+     "lead_days": 3,
+     "contains": {},
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "work_gloves",
+   "name": {
+    "en": "work gloves",
+    "ar": "قفازات العمل",
+    "hi": "gloves"
+   },
+   "aliases": [
+    "work gloves",
+    "cotton gloves",
+    "safety gloves",
+    "gloves",
+    "dastane",
+    "قفازات",
+    "قفازات عمل",
+    "كفوف"
+   ],
+   "products": [
+    {
+     "sku": "GLV-COT",
+     "words": [
+      "cotton"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "Cotton work gloves, dozen pairs",
+      "ar": "قفازات عمل قطنية، درزن",
+      "hi": "Cotton gloves, 1 dozen jodi"
+     },
+     "unit": "dozen",
+     "uom_code": "DPR",
+     "price": "14.00",
+     "cost": "9.80",
+     "stock": 600,
+     "lead_days": 3,
+     "contains": {
+      "pair": "12"
+     },
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "silicone",
+   "name": {
+    "en": "silicone sealant",
+    "ar": "السيليكون",
+    "hi": "silicone"
+   },
+   "aliases": [
+    "silicone sealant",
+    "silicone",
+    "silicon",
+    "silicon sealant",
+    "sealant",
+    "سيليكون",
+    "سيلكون",
+    "سليكون"
+   ],
+   "products": [
+    {
+     "sku": "SIL-CLR-280",
+     "words": [
+      "clear",
+      "transparent",
+      "شفاف"
+     ],
+     "sizes_mm": [],
+     "name": {
+      "en": "Silicone sealant, clear, 280 ml",
+      "ar": "سيليكون شفاف 280 مل",
+      "hi": "Silicone clear, 280 ml"
+     },
+     "unit": "pc",
+     "uom_code": "H87",
+     "price": "7.50",
+     "cost": "5.10",
+     "stock": 2400,
+     "lead_days": 3,
+     "contains": {},
+     "packs": {
+      "carton": 24
+     }
+    }
+   ]
+  },
+  {
+   "key": "binding_wire",
+   "name": {
+    "en": "binding wire",
+    "ar": "سلك التربيط",
+    "hi": "binding wire"
+   },
+   "aliases": [
+    "binding wire",
+    "tie wire",
+    "tying wire",
+    "سلك تربيط",
+    "سلك ربط"
+   ],
+   "products": [
+    {
+     "sku": "BND-WIR-20",
+     "words": [],
+     "sizes_mm": [],
+     "name": {
+      "en": "Binding wire, 20 kg coil",
+      "ar": "سلك تربيط، لفة 20 كجم",
+      "hi": "Binding wire, 20 kg coil"
+     },
+     "unit": "coil",
+     "uom_code": "XCL",
+     "price": "62.00",
+     "cost": "51.00",
+     "stock": 350,
+     "lead_days": 3,
+     "contains": {
+      "kg": "20"
+     },
+     "packs": {}
+    }
+   ]
+  },
+  {
+   "key": "waterproofing",
+   "name": {
+    "en": "waterproofing membrane",
+    "ar": "العازل المائي",
+    "hi": "waterproofing membrane"
+   },
+   "aliases": [
+    "waterproofing membrane",
+    "waterproof membrane",
+    "waterproofing",
+    "membrane",
+    "عازل مائي",
+    "ممبرين",
+    "رول عازل",
+    "عازل"
+   ],
+   "products": [
+    {
+     "sku": "WPM-4MM",
+     "words": [],
+     "sizes_mm": [
+      4
+     ],
+     "name": {
+      "en": "Waterproofing membrane 4 mm, 1 x 10 m roll",
+      "ar": "رول عازل مائي (ممبرين) 4 ملم، 1×10 م",
+      "hi": "Waterproofing membrane 4 mm, 1 x 10 m roll"
+     },
+     "unit": "roll",
+     "uom_code": "XRO",
+     "price": "78.00",
+     "cost": "62.00",
+     "stock": 480,
+     "lead_days": 4,
+     "contains": {
+      "sqm": "10"
+     },
+     "packs": {}
+    }
+   ]
+  }
+ ],
+ "units_note": "'contains' says how much of a measure is in one selling unit (one bag holds 50 kg). 'packs' says how many selling units are in a bigger pack (one carton holds 24 tubes)."
+}
