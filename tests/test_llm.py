@@ -56,6 +56,13 @@ def test_a_wrong_emirate_is_caught_by_our_own_list(fake_model):
     assert "place_differs" in codes(make_draft(MESSAGE, MONDAY, settings, client))
 
 
+def test_a_single_suggestion_is_treated_as_the_answer(fake_model):
+    only = {**GOOD, "items": [{"said": "ppr", "sku": None, "candidates": ["PPR-25-PN20"], "qty": 30, "unit": None}]}
+    settings, client, _ = fake_model(only)
+    draft = make_draft("30 PPR pipe to deira", MONDAY, settings, client)
+    assert draft.lines[0].sku == "PPR-25-PN20" and not draft.questions
+
+
 def test_a_place_the_model_missed_comes_from_our_list(fake_model):
     settings, client, _ = fake_model({**GOOD, "emirate": None})
     draft = make_draft("100 bags opc cement, Al Ain", MONDAY, settings, client)

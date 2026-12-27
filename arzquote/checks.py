@@ -23,6 +23,8 @@ def check_reading(message: str, inquiry: Inquiry) -> tuple[Inquiry, list[Flag]]:
     flags: list[Flag] = []
     written = numbers_in(message)
     for item in inquiry.items:
+        if item.sku is None and len(item.candidates) == 1:       # one suggestion is an answer, not a choice
+            item.sku, item.candidates = item.candidates[0], []
         name = get(item.sku).name["en"] if get(item.sku) else item.said
         if item.qty is None:
             continue

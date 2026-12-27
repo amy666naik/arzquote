@@ -12,7 +12,11 @@
 
 **A person approves, and the log remembers.** It stores who approved, when, and whether they changed the reply. In a pilot, the share of replies sent without a change is the quickest sign of whether the tool is any good.
 
-**There are two test sets.** On clean messages alone, the rules look good enough. The messy set is what shows they aren't.
+**There are two test sets.** On clean messages alone, the rules look good enough: 89%, against 94% for Gemini Flash-Lite. The messy set is what shows they aren't: 17% against 92%.
+
+**The slower model fits this job better.** Gemini 3.8 Flash read all 60 test messages right in about five seconds each. Flash-Lite read 56 in under a second. A person checks every draft anyway, so nobody is waiting on those seconds, and each misreading costs staff time. The app still starts with Flash-Lite, because it suits a live demo. Changing it is one line in `.env`.
+
+**The model is told the buyers' own words.** In the first practice run Gemini didn't connect "غراء سيراميك" (ceramic glue) with the tile adhesive, because it had only seen English product names. Now each product comes with what buyers call it, in all three languages.
 
 ## For a real customer, next
 

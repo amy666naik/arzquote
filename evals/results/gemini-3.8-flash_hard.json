@@ -1,0 +1,100 @@
+{
+ "reader": "gemini-3.8-flash",
+ "split": "hard",
+ "overall": {
+  "messages": 24,
+  "whole_message_right": 24,
+  "whole_message_pct": 100.0,
+  "intent_pct": 100.0,
+  "item_f1": 100.0,
+  "quantity_pct": 100.0,
+  "field_pct": {
+   "language": 100.0,
+   "emirate": 100.0,
+   "pickup": 100.0,
+   "needed_by": 100.0,
+   "payment": 100.0,
+   "company": 100.0,
+   "trn": 100.0
+  },
+  "wrong_but_not_flagged": 0,
+  "requests_ignored": 0,
+  "false_alarms": 4,
+  "invented_values_removed": 0
+ },
+ "by_language": {
+  "en": {
+   "messages": 8,
+   "whole_message_right": 8,
+   "whole_message_pct": 100.0,
+   "intent_pct": 100.0,
+   "item_f1": 100.0,
+   "quantity_pct": 100.0,
+   "field_pct": {
+    "language": 100.0,
+    "emirate": 100.0,
+    "pickup": 100.0,
+    "needed_by": 100.0,
+    "payment": 100.0,
+    "company": 100.0,
+    "trn": 100.0
+   },
+   "wrong_but_not_flagged": 0,
+   "requests_ignored": 0,
+   "false_alarms": 1,
+   "invented_values_removed": 0
+  },
+  "ar": {
+   "messages": 8,
+   "whole_message_right": 8,
+   "whole_message_pct": 100.0,
+   "intent_pct": 100.0,
+   "item_f1": 100.0,
+   "quantity_pct": 100.0,
+   "field_pct": {
+    "language": 100.0,
+    "emirate": 100.0,
+    "pickup": 100.0,
+    "needed_by": 100.0,
+    "payment": 100.0,
+    "company": 100.0,
+    "trn": 100.0
+   },
+   "wrong_but_not_flagged": 0,
+   "requests_ignored": 0,
+   "false_alarms": 1,
+   "invented_values_removed": 0
+  },
+  "hi": {
+   "messages": 8,
+   "whole_message_right": 8,
+   "whole_message_pct": 100.0,
+   "intent_pct": 100.0,
+   "item_f1": 100.0,
+   "quantity_pct": 100.0,
+   "field_pct": {
+    "language": 100.0,
+    "emirate": 100.0,
+    "pickup": 100.0,
+    "needed_by": 100.0,
+    "payment": 100.0,
+    "company": 100.0,
+    "trn": 100.0
+   },
+   "wrong_but_not_flagged": 0,
+   "requests_ignored": 0,
+   "false_alarms": 2,
+   "invented_values_removed": 0
+  }
+ },
+ "model_unavailable": 0,
+ "speed": {
+  "p50_ms": 5678,
+  "slowest_ms": 21621
+ },
+ "tokens_per_message": {
+  "in": 0,
+  "out": 0
+ },
+ "mistakes": []
+}

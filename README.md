@@ -43,12 +43,29 @@ The test set has 84 made-up messages. 24 were used to write the rules. 36 clean 
 | Messages | Reader | All | English | Arabic | Hinglish and Urdu | Wrong items, no warning |
 |---|---|---|---|---|---|---|
 | Clean | Rules, no model | **32 of 36 (89%)** | 12 of 12 (100%) | 11 of 12 (92%) | 9 of 12 (75%) | 0 |
+| Clean | `gemini-3.5-flash-lite` | **34 of 36 (94%)** | 11 of 12 (92%) | 12 of 12 (100%) | 11 of 12 (92%) | 0 |
+| Clean | `gemini-3.8-flash` | **36 of 36 (100%)** | 12 of 12 (100%) | 12 of 12 (100%) | 12 of 12 (100%) | 0 |
 | Messy | Rules, no model | **4 of 24 (17%)** | 1 of 8 (12%) | 2 of 8 (25%) | 1 of 8 (12%) | 1 |
+| Messy | `gemini-3.5-flash-lite` | **22 of 24 (92%)** | 8 of 8 (100%) | 8 of 8 (100%) | 6 of 8 (75%) | 1 |
+| Messy | `gemini-3.8-flash` | **24 of 24 (100%)** | 8 of 8 (100%) | 8 of 8 (100%) | 8 of 8 (100%) | 0 |
+
+`gemini-3.5-flash-lite` took 0.8 seconds on a typical message.
+
+`gemini-3.8-flash` took 4.8 seconds on a typical message.
 <!-- results:end -->
 
-Rules work until people write the way people really write. That gap is the case for paying for a model.
+On clean messages, simple rules nearly keep up. On messy ones they fall apart, and a small, cheap model doesn't. That gap is the case for paying for one.
 
-Two things to know about these numbers. The messages are made up, so real ones may score differently, and a pilot should start with the customer's own. The rules were frozen before either set was scored, but the warnings were improved afterwards, so read the last column as a development number.
+The bigger model got everything right but took about six times as long. For this job I would still pick it: a person reads every draft, so five seconds is fine and a mistake isn't. A perfect score also means this test is now too easy for that model. It doesn't mean it would be perfect on real messages.
+
+**What Gemini Flash-Lite got wrong, 4 messages out of 60.** None of them put a wrong price in front of a buyer.
+
+- It didn't know that "4 soot" is trade slang for 12 mm steel. It said the item wasn't in the catalogue, which staff are warned about.
+- After "PPR pipe 32mm", it didn't link the next "25mm" to the same pipe. Staff are warned about that too.
+- It missed that "pick up today" is a date.
+- It asked which PPR pipe the buyer wanted, when there is only one. That is fixed now, and the scores are from before the fix.
+
+**How the scores were made.** The rules were frozen before either set was scored. The Gemini prompt was improved on the 24 practice messages only, and then each set was scored once per model, in Google Colab, with the models Colab includes. The warnings in the last column were improved after the rules' first run. All the messages are made up, so a pilot should start with the customer's own.
 
 ## Run it
 
@@ -67,6 +84,13 @@ You need Python 3.12 or newer. It works without a key, using the rules. For mess
 python -m evals.run --reader llm --split test
 python -m evals.run --reader llm --split hard
 python -m evals.report           # updates the table above
+```
+
+No key? Google Colab includes a few Gemini models for free. Clone the project there and run this in a cell from its folder:
+
+```python
+from evals.colab import score
+score("gemini-3.5-flash-lite", "hard")
 ```
 
 ## Connect it
