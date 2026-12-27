@@ -5,6 +5,7 @@ from decimal import Decimal as D
 from arzquote.business import use
 from arzquote.extract_llm import prompt, schema
 from arzquote.pipeline import make_draft
+from arzquote.slip import render
 
 from .conftest import MONDAY
 
@@ -37,3 +38,11 @@ def test_the_model_hears_about_this_company_only():
         fields, text = schema()["properties"], str(prompt("hello", MONDAY))
     assert "city" in fields and "gstin" in fields and "emirate" not in fields
     assert "an IT supplies dealer in Bengaluru" in text and "cement" not in text and "Dubai" not in text
+
+
+def test_the_slip_shows_the_buyers_own_word():
+    # the rules reader swaps the Hindi "do" (give) for "give" so that it isn't read as two
+    for message in ("40 wired mouse ka best price do, Pune", "40 wired mouse ka best price give karo, Pune"):
+        word = "do" if " do," in message else "give"
+        with use(IT):
+            assert f"40 wired mouse ka best price {word}" in render(make_draft(message, MONDAY, business=IT), 1)

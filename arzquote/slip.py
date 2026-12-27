@@ -41,9 +41,9 @@ AR = {"Description": "البيان", "Quantity": "الكمية", "Unit price": "
       "Total": "الإجمالي"}
 
 
-def _as_written(said: str, lang: str) -> str:
-    """The rules reader turns the Hindi "do" (give) into "give", so that it isn't read as two. Show it as it was."""
-    return re.sub(r"\bgive\b", "do", said) if lang == "hi" else said
+def _as_written(said: str, message: str) -> str:
+    """The rules reader turns the Hindi "do" (give) into "give", so that it isn't read as two. Show the buyer's own word."""
+    return said if re.search(r"\bgive\b", message, re.I) else re.sub(r"\bgive\b", "do", said)
 
 
 def render(draft: Draft, number: int) -> str:
@@ -55,7 +55,7 @@ def render(draft: Draft, number: int) -> str:
         ar = ar or AR.get(text)
         return f'{escape(text)} <span lang="ar" dir="rtl">{escape(ar)}</span>' if arabic and ar else escape(text)
 
-    said = {i.sku: _as_written(i.said, q.language) for i in q.items if i.sku}
+    said = {i.sku: _as_written(i.said, draft.message) for i in q.items if i.sku}
     rows = "".join(
         f"<tr><td>{escape(get(line.sku).title())}<small>Read from: <span dir='auto'>{escape(said.get(line.sku, ''))}</span></small></td>"
         f"<td>{line.qty:,}<small>{escape(line.unit)}</small></td>"
