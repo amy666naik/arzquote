@@ -96,7 +96,7 @@ python -m evals.report           # updates the table above
 
 ## Why now: e-invoicing
 
-UAE businesses with revenue of AED 50 million or more have to issue e-invoices from 1 January 2027. Smaller ones follow on 1 July 2027 ([Ministry of Finance](https://mof.gov.ae/en/news/ministry-of-finance-announces-the-issuance-of-two-ministerial-decisions-on-the-scope-of-obligations-and-the-timelines-for-implementing-the-electronic-invoicing-system-2/)). Each tax invoice needs nine details about the buyer, and most price requests give none of them. ArzQuote shows which are missing and writes the message that asks for them. It is a checklist, not a validator.
+UAE businesses with revenue of AED 50 million or more have to issue e-invoices from 1 January 2027. Smaller ones follow on 1 July 2027 ([Ministry of Finance](https://mof.gov.ae/en/news/ministry-of-finance-announces-the-issuance-of-two-ministerial-decisions-on-the-scope-of-obligations-and-the-timelines-for-implementing-the-electronic-invoicing-system-2/)). Each tax invoice needs nine details about the buyer, and a message like "cement rate?" gives none of them. ArzQuote shows which are missing and writes the message that asks for them. It is a checklist, not a validator.
 
 ## What it doesn't do yet
 

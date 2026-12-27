@@ -34,7 +34,9 @@ st.logo(HERE / "static" / "logo.svg", size="large")
 
 SAMPLES = {
     "Cement and plywood for Al Quoz": "Hi, good morning. Pls quote 200 bags OPC cement and 50 pcs marine ply 18mm, delivery to Al Quoz Dubai by Thursday. Payment cash.",
-    "A formal request with a TRN": "Dear Sir,\nKindly send your best offer for below:\n1) Steel rebar 12mm - 3 tons\n2) Rebar 16mm - 2 ton\n3) Binding wire - 10 coils\nDelivery: Sharjah Industrial Area 10\nRegards,\nPurchase Dept, Falcon Ridge Contracting LLC\nTRN 100000000000011",
+    "A formal request with a TRN": (
+        "Dear Sir,\nKindly send your best offer for below:\n1) Steel rebar 12mm - 3 tons\n2) Rebar 16mm - 2 ton\n3) Binding wire - 10 coils\n"
+        "Delivery: Sharjah Industrial Area 10\nRegards,\nPurchase Dept, Falcon Ridge Contracting LLC\nTRN 100000000000011"),
     "Arabic: rebar in tons for Mussafah": "محتاج طنين حديد تسليح 12 ملم وطن واحد 16 ملم، التسليم في مصفح يوم الاربعاء",
     "Arabic: only asks the cement price": "هلا كم سعر الاسمنت",
     "Hinglish: gypsum board on credit": "Salam bhai, do sau piece gypsum board 12mm aur pachaas hara wala chahiye. Al Nahda Sharjah. payment 30 din credit",
@@ -167,9 +169,16 @@ def log() -> None:
     approved = [r for r in rows if r["decision"] == "approved"]
     unedited = sum(not r["edited"] for r in approved)
     st.write(f"{len(rows)} drafts, {len(approved)} approved" + (f", {unedited} of them without an edit." if approved else "."))
-    table = [{"No.": r["id"], "Status": "Approved" if r["decision"] == "approved" else "Waiting", "Message": r["message"].replace("\n", " "),
-              "Language": LANGUAGE[r["language"]], "Total AED": float(r["total_aed"]) if r["total_aed"] else None, "Approved by": r["decided_by"] or "",
-              "Edited": {1: "Yes", 0: "No"}.get(r["edited"], ""), "Created (Dubai time)": datetime.fromisoformat(r["created_at"]).astimezone(DUBAI).strftime("%Y-%m-%d %H:%M")} for r in rows]
+    table = [{
+        "No.": r["id"],
+        "Status": "Approved" if r["decision"] == "approved" else "Waiting",
+        "Message": r["message"].replace("\n", " "),
+        "Language": LANGUAGE[r["language"]],
+        "Total AED": float(r["total_aed"]) if r["total_aed"] else None,
+        "Approved by": r["decided_by"] or "",
+        "Edited": {1: "Yes", 0: "No"}.get(r["edited"], ""),
+        "Created (Dubai time)": datetime.fromisoformat(r["created_at"]).astimezone(DUBAI).strftime("%Y-%m-%d %H:%M"),
+    } for r in rows]
     st.dataframe(table, hide_index=True, column_config={"Total AED": st.column_config.NumberColumn(format="%.2f"), "Message": st.column_config.TextColumn(width="large")})
     out = io.StringIO()
     writer = csv.DictWriter(out, table[0])

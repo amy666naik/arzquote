@@ -13,7 +13,6 @@ from .catalog import families, get, to_selling_units
 from .checks import check_nothing_missed, check_place, check_quote, check_reading
 from .models import Draft, Flag, Inquiry, Option, Question
 
-
 DUBAI = timezone(timedelta(hours=4))
 
 
