@@ -8,12 +8,14 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .env import ROOT
 from .models import Draft
 
 SCHEMA = """CREATE TABLE IF NOT EXISTS inquiries (
     id INTEGER PRIMARY KEY, created_at TEXT NOT NULL, channel TEXT NOT NULL, sender TEXT NOT NULL,
     language TEXT NOT NULL, message TEXT NOT NULL, status TEXT NOT NULL, total_aed TEXT, draft TEXT NOT NULL,
-    decision TEXT NOT NULL DEFAULT 'waiting', reply TEXT, edited INTEGER, decided_by TEXT, decided_at TEXT)"""
+    decision TEXT NOT NULL DEFAULT 'waiting', reply TEXT, edited INTEGER, decided_by TEXT, decided_at TEXT,
+    source_id TEXT UNIQUE)"""
 
 
 class NotAllowed(ValueError):
@@ -25,7 +27,7 @@ def _now() -> str:
 
 
 def _db() -> sqlite3.Connection:
-    path = Path(os.getenv("ARZQUOTE_DB", "var/arzquote.db"))
+    path = Path(os.getenv("ARZQUOTE_DB") or ROOT / "var" / "arzquote.db")
     path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(path)
     db.row_factory = sqlite3.Row
@@ -33,14 +35,22 @@ def _db() -> sqlite3.Connection:
     return db
 
 
-def add(draft: Draft, channel: str = "desk", sender: str = "") -> int:
+def add(draft: Draft, channel: str = "desk", sender: str = "", source_id: str | None = None) -> int:
+    """Save a draft. source_id is the channel's own message id, so a message delivered twice is saved once."""
     with closing(_db()) as db, db:
-        row = db.execute(
-            "INSERT INTO inquiries (created_at, channel, sender, language, message, status, total_aed, draft) "
-            "VALUES (?,?,?,?,?,?,?,?)",
+        db.execute(
+            "INSERT OR IGNORE INTO inquiries (created_at, channel, sender, language, message, status, total_aed, draft, "
+            "source_id) VALUES (?,?,?,?,?,?,?,?,?)",
             (_now(), channel, sender, draft.inquiry.language, draft.message, draft.status,
-             str(draft.totals.total) if draft.totals else None, draft.model_dump_json()))
-        return row.lastrowid
+             str(draft.totals.total) if draft.totals else None, draft.model_dump_json(), source_id))
+        if source_id:
+            return db.execute("SELECT id FROM inquiries WHERE source_id = ?", (source_id,)).fetchone()["id"]
+        return db.execute("SELECT last_insert_rowid() AS id").fetchone()["id"]
+
+
+def seen(source_id: str) -> bool:
+    with closing(_db()) as db:
+        return db.execute("SELECT 1 FROM inquiries WHERE source_id = ?", (source_id,)).fetchone() is not None
 
 
 def get(inquiry_id: int) -> dict | None:

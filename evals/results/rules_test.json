@@ -3,12 +3,13 @@
  "split": "test",
  "overall": {
   "messages": 36,
-  "whole_message_right": 34,
-  "whole_message_pct": 94.4,
+  "whole_message_right": 32,
+  "whole_message_pct": 88.9,
   "intent_pct": 100.0,
   "item_f1": 99.0,
   "quantity_pct": 96.1,
   "field_pct": {
+   "language": 91.7,
    "emirate": 100.0,
    "pickup": 100.0,
    "needed_by": 100.0,
@@ -16,8 +17,9 @@
    "company": 100.0,
    "trn": 100.0
   },
-  "wrong_but_not_flagged": 1,
+  "wrong_but_not_flagged": 0,
   "requests_ignored": 0,
+  "false_alarms": 1,
   "invented_values_removed": 0
  },
  "by_language": {
@@ -29,6 +31,7 @@
    "item_f1": 100.0,
    "quantity_pct": 100.0,
    "field_pct": {
+    "language": 100.0,
     "emirate": 100.0,
     "pickup": 100.0,
     "needed_by": 100.0,
@@ -38,6 +41,7 @@
    },
    "wrong_but_not_flagged": 0,
    "requests_ignored": 0,
+   "false_alarms": 1,
    "invented_values_removed": 0
   },
   "ar": {
@@ -48,25 +52,7 @@
    "item_f1": 97.0,
    "quantity_pct": 94.1,
    "field_pct": {
-    "emirate": 100.0,
-    "pickup": 100.0,
-    "needed_by": 100.0,
-    "payment": 100.0,
-    "company": 100.0,
-    "trn": 100.0
-   },
-   "wrong_but_not_flagged": 1,
-   "requests_ignored": 0,
-   "invented_values_removed": 0
-  },
-  "hi": {
-   "messages": 12,
-   "whole_message_right": 11,
-   "whole_message_pct": 91.7,
-   "intent_pct": 100.0,
-   "item_f1": 100.0,
-   "quantity_pct": 93.8,
-   "field_pct": {
+    "language": 100.0,
     "emirate": 100.0,
     "pickup": 100.0,
     "needed_by": 100.0,
@@ -76,6 +62,28 @@
    },
    "wrong_but_not_flagged": 0,
    "requests_ignored": 0,
+   "false_alarms": 0,
+   "invented_values_removed": 0
+  },
+  "hi": {
+   "messages": 12,
+   "whole_message_right": 9,
+   "whole_message_pct": 75.0,
+   "intent_pct": 100.0,
+   "item_f1": 100.0,
+   "quantity_pct": 93.8,
+   "field_pct": {
+    "language": 75.0,
+    "emirate": 100.0,
+    "pickup": 100.0,
+    "needed_by": 100.0,
+    "payment": 100.0,
+    "company": 100.0,
+    "trn": 100.0
+   },
+   "wrong_but_not_flagged": 0,
+   "requests_ignored": 0,
+   "false_alarms": 0,
    "invented_values_removed": 0
   }
  },
@@ -86,13 +94,30 @@
    "misses": [
     "missed GRT-WHT-5"
    ],
-   "flagged": false
+   "flagged": true
   },
   {
    "id": "hi-t03",
    "text": "ek hazaar piece led panel 60 by 60, dubai silicon oasis",
    "misses": [
-    "LED-6060-40: read None, should be 1000"
+    "LED-6060-40: read None, should be 1000",
+    "language: read en, should be hi"
+   ],
+   "flagged": false
+  },
+  {
+   "id": "hi-t07",
+   "text": "ppr pipe 32mm 50 length aur 25mm 150 length, ajman nuaimiya",
+   "misses": [
+    "language: read en, should be hi"
+   ],
+   "flagged": true
+  },
+  {
+   "id": "hi-t10",
+   "text": "silicone clear 10 peti aur tile grout white 40 packet, RAK al hamra, cash",
+   "misses": [
+    "language: read en, should be hi"
    ],
    "flagged": false
   }

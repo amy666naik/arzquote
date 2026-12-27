@@ -6,9 +6,11 @@ import os
 from pathlib import Path
 
 
-def load_env(path: str | Path = ".env") -> None:
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def load_env(file: Path = ROOT / ".env") -> None:
     """Values already set in the environment win over the file."""
-    file = Path(path)
     if not file.exists():
         return
     for line in file.read_text(encoding="utf-8").splitlines():

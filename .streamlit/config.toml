@@ -1,0 +1,44 @@
+[server]
+enableStaticServing = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#0B6B47"
+backgroundColor = "#EDF0EE"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#16201C"
+linkColor = "#0B6B47"
+borderColor = "#C9D1CC"
+showWidgetBorder = true
+baseRadius = "small"
+font = "Plex, Plex Arabic, sans-serif"
+headingFontSizes = ["1.75rem", "1.35rem", "1.1rem"]
+headingFontWeights = [600, 600, 600]
+
+[[theme.fontFaces]]
+family = "Plex"
+url = "app/static/IBMPlexSans-Regular.woff2"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Plex"
+url = "app/static/IBMPlexSans-SemiBold.woff2"
+weight = 600
+
+[[theme.fontFaces]]
+family = "Plex Arabic"
+url = "app/static/IBMPlexSansArabic-Regular.woff2"
+weight = 400
+unicodeRange = "U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF"
+
+[[theme.fontFaces]]
+family = "Plex Arabic"
+url = "app/static/IBMPlexSansArabic-SemiBold.woff2"
+weight = 600
+unicodeRange = "U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF"

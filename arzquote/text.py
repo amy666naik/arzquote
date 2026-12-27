@@ -156,13 +156,22 @@ def _plain(value: Decimal) -> str:
     return format(value.normalize(), "f")
 
 
+def for_checking(text: str) -> str:
+    """Normalised text with "two hundred and fifty" kept together as one number."""
+    return re.sub(r"\b(hundred|thousand) and\b", r"\1", normalise(text))
+
+
 def numbers_in(text: str) -> set[Decimal]:
-    """Every number the message contains, written as digits or words. Used to catch invented figures."""
-    clean = normalise(text)
+    """Every number the message contains, written as digits or words. Used to catch invented figures, so it reads
+    generously: Latin text is tried as both English and Hinglish."""
+    clean = for_checking(text)
     found = {Decimal(n) * 1000 for n in re.findall(r"(\d+(?:\.\d+)?) ?k\b", clean)}
-    for lang in {detect_language(text), "en"}:
-        for match in re.findall(r"\d+(?:\.\d+)?", words_to_digits(clean, lang)):
-            found.add(Decimal(match))
+    if re.search(rf"\ban? (?:{UNIT_WORDS})\b", clean):              # "a dozen helmets"
+        found |= {Decimal(1), Decimal(12)} if re.search(r"\ba dozen\b", clean) else {Decimal(1)}
+    for lang in (["ar"] if ARABIC.search(clean) else []) + ["en", "hi"]:
+        converted = words_to_digits(clean, lang)
+        found |= {Decimal(n) for n in re.findall(r"\d+(?:\.\d+)?", converted)}
+        found |= {Decimal(EN_NUMBERS[w]) for w in re.findall(r"[a-z]+", converted) if w in EN_NUMBERS}   # "thirty helmets"
     return found
 
 

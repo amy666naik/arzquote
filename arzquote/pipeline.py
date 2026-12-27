@@ -3,29 +3,37 @@
 from __future__ import annotations
 
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
 import httpx
 
 from . import extract_llm, extract_rules, pricing, reply
 from .catalog import families, get, to_selling_units
-from .checks import check_nothing_missed, check_quote, check_reading
+from .checks import check_nothing_missed, check_place, check_quote, check_reading
 from .models import Draft, Flag, Inquiry, Option, Question
+
+
+DUBAI = timezone(timedelta(hours=4))
+
+
+def today() -> date:
+    """The date in Dubai. A server on UTC would get "tomorrow" wrong for messages sent after midnight."""
+    return datetime.now(DUBAI).date()
 
 
 def make_draft(message: str, received: date | None = None, settings: extract_llm.Settings | None = None,
                client: httpx.Client | None = None, use_cache: bool = False) -> Draft:
     """Pass LLM settings to read with a model; leave them out to use the rules reader."""
-    received = received or date.today()
+    received = received or today()
     start = time.perf_counter()
     flags: list[Flag] = []
-    tokens = (0, 0)
+    reading: extract_llm.Reading | None = None
     read_by = "rules"
     if settings:
         try:
             reading = extract_llm.read(message, received, settings, client, use_cache)
-            inquiry, tokens, read_by = reading.inquiry, (reading.tokens_in, reading.tokens_out), settings.model
+            inquiry, read_by = reading.inquiry, settings.model
         except extract_llm.LLMError as error:
             inquiry = extract_rules.read(message, received)
             read_by = "rules (model unavailable)"
@@ -34,10 +42,12 @@ def make_draft(message: str, received: date | None = None, settings: extract_llm
         inquiry = extract_rules.read(message, received)
     inquiry, found = check_reading(message, inquiry)
     if inquiry.intent == "quote":
-        found += check_nothing_missed(message, received, inquiry)
+        found += check_nothing_missed(message, received, inquiry) + check_place(message, inquiry)
     draft = build(message, received, inquiry, flags + found, read_by)
     draft.ms = round((time.perf_counter() - start) * 1000)
-    draft.tokens_in, draft.tokens_out = tokens
+    if reading:
+        draft.tokens_in, draft.tokens_out, draft.cached = reading.tokens_in, reading.tokens_out, reading.cached
+        draft.ms = max(draft.ms, reading.ms)             # a cached answer keeps the time the model really took
     return draft
 
 
@@ -62,6 +72,8 @@ def build(message: str, received: date, inquiry: Inquiry, flags: list[Flag], rea
                 questions.append(Question(code="qty", text=t["q_qty_any"]))
         elif product is None:
             not_stocked.append(item.said)
+            flags = flags + [Flag(code="not_stocked", level="check", text=f"Not in the catalogue: {item.said}. Can you source "
+                                                                          "it or offer something else before saying no?")]
         elif item.qty is None:
             questions.append(Question(code="qty", text=t["q_qty"].format(name=product.name[lang], unit=units[product.unit]),
                                       options=[Option(sku=product.sku, name=product.name[lang], unit=product.unit, price=product.price)]))

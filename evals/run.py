@@ -4,6 +4,7 @@
     python -m evals.run --split hard             typos, slang, corrections, Arabizi, Urdu script and tricks
     python -m evals.run --split dev              the messages the rules were written against
     python -m evals.run --reader llm             the model set in .env (answers are cached, so a stopped run can resume)
+    python -m evals.run --models                 list the models your key can use
     python -m evals.run --check                  fail if the saved result no longer matches the code
 """
 
@@ -19,6 +20,7 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
+import httpx
 from rapidfuzz import fuzz
 
 from arzquote.catalog import DATA, get, to_selling_units
@@ -30,7 +32,7 @@ from arzquote.text import normalise
 
 RESULTS = Path(__file__).parent / "results"
 FIELDS = ("language", "emirate", "pickup", "needed_by", "payment", "company", "trn")
-READING_FLAGS = {"invented_qty", "odd_qty", "invented_trn", "unused_number"}
+READING_FLAGS = {"invented_qty", "odd_qty", "invented_trn", "unused_number", "place_differs"}
 LANGS = ("en", "ar", "hi")
 
 
@@ -115,6 +117,17 @@ def summarise(scored: list[dict]) -> dict:
     }
 
 
+class ModelDidNotAnswer(RuntimeError):
+    """The very first call failed, so there is no point in trying the rest."""
+
+
+def list_models(settings: Settings) -> list[str]:
+    headers = {"Authorization": f"Bearer {settings.api_key}"} if settings.api_key else {}
+    answer = httpx.get(f"{settings.base_url}/models", headers=headers, timeout=30)
+    answer.raise_for_status()
+    return sorted(m["id"].removeprefix("models/") for m in answer.json()["data"])
+
+
 def run(split: str, settings: Settings | None, per_minute: int) -> dict:
     scored = []
     for row in load(split):
@@ -122,13 +135,16 @@ def run(split: str, settings: Settings | None, per_minute: int) -> dict:
         draft = make_draft(row["text"], date.fromisoformat(row["received"]), settings, use_cache=True)
         scored.append(score(row, draft))
         if settings:
-            print(f"{row['id']}  {'right' if scored[-1]['ok'] else 'wrong'}  {draft.read_by}  {draft.ms} ms", flush=True)
-            if draft.ms > 50:                              # a cached answer needs no pause
+            failure = next((f.text for f in draft.flags if f.code == "fallback"), None)
+            if failure and len(scored) == 1:
+                raise ModelDidNotAnswer(failure)
+            print(f"{row['id']}  {failure or ('right' if scored[-1]['ok'] else 'wrong')}  {draft.ms} ms", flush=True)
+            if not draft.cached:                           # stay under the free tier's calls per minute
                 time.sleep(max(0.0, 60 / per_minute - (time.monotonic() - start)))
     out = {"reader": settings.model if settings else "rules", "split": split, "overall": summarise(scored),
            "by_language": {lang: summarise([s for s in scored if s["lang"] == lang]) for lang in LANGS}}
     if settings:
-        live = [s for s in scored if s["ms"] > 50]
+        live = [s for s in scored if s["read_by"] == settings.model]
         out["model_unavailable"] = sum(s["read_by"] != settings.model for s in scored)
         out["speed"] = {"p50_ms": round(statistics.median(s["ms"] for s in live)) if live else None,
                         "slowest_ms": max((s["ms"] for s in live), default=None)}
@@ -155,16 +171,29 @@ def main() -> int:
     parser.add_argument("--reader", choices=("rules", "llm"), default="rules")
     parser.add_argument("--split", choices=("dev", "test", "hard"), default="test")
     parser.add_argument("--per-minute", type=int, default=10, help="most model calls per minute, for free-tier limits")
+    parser.add_argument("--models", action="store_true", help="list the models your key can use, then stop")
     parser.add_argument("--check", action="store_true", help="compare with the saved result instead of saving")
     args = parser.parse_args()
     load_env()
     settings = None
-    if args.reader == "llm":
+    if args.reader == "llm" or args.models:
         settings = Settings.from_env()
         if settings is None:
-            print("Set LLM_BASE_URL and LLM_MODEL in .env first. See .env.example.")
+            print("Add a model to .env first: LLM_BASE_URL, LLM_MODEL and LLM_API_KEY. See .env.example.")
             return 2
-    result = run(args.split, settings, args.per_minute)
+        settings.waits = (10, 30, 60)
+    if args.models:
+        try:
+            print("\n".join(list_models(settings)))
+        except (httpx.HTTPError, KeyError, ValueError) as error:
+            print(f"Could not list the models ({type(error).__name__}). Check LLM_BASE_URL and LLM_API_KEY in .env.")
+            return 1
+        return 0
+    try:
+        result = run(args.split, settings, args.per_minute)
+    except ModelDidNotAnswer as error:
+        print(f"Stopped at the first message. {error}\nTo see which models your key can use: python -m evals.run --models")
+        return 1
     show(result)
     path = RESULTS / f"{args.reader}_{args.split}.json"
     if args.check:

@@ -12,7 +12,7 @@ from . import extract_rules
 from .catalog import families, get
 from .models import Flag, Inquiry, QuoteLine, Totals
 from .pricing import rules
-from .text import detect_language, normalise, numbers_in, words_to_digits
+from .text import for_checking, normalise, numbers_in, words_to_digits
 
 MAX_QTY = 100_000
 
@@ -55,23 +55,42 @@ def check_reading(message: str, inquiry: Inquiry) -> tuple[Inquiry, list[Flag]]:
 
 def check_nothing_missed(message: str, received: date, inquiry: Inquiry) -> list[Flag]:
     """Every number in the message should end up somewhere. One that doesn't may be a line the reader skipped."""
-    text = words_to_digits(normalise(message), detect_language(message))
+    num = extract_rules.NUM
+    text = words_to_digits(for_checking(message), inquiry.language)
     text = extract_rules.hide_other_numbers(re.sub(r"\b1\d{14}\b", " ", text))
     _, text = extract_rules.take_date(text, received)
     _, text = extract_rules.take_payment(text)
-    sizes_out = re.sub(rf"{extract_rules.NUM} ?(?:x|by) ?{extract_rules.NUM}", " ", text)
-    sizes_out = re.sub(rf"{extract_rules.NUM} ?(?:mm|cm|ملم|مم|سم|سانتي|سنتي|inch(?:es)?|انش|بوصه|\"|%)", " ", sizes_out)
+    text = re.sub(rf"{num} ?(?:x|by) ?{num}", " ", text)                                          # 60x60
+    text = re.sub(rf"{num} ?(?:mm|cm|ملم|مم|سم|سانتي|سنتي|inch(?:es)?|انش|بوصه|\"|%)", " ", text)  # 18 mm, 90%
+    text = re.sub(rf"\b(?:aed|dhs?) ?{num}|{num} ?(?:aed|dhs?|درهم)", " ", text)                   # a target price
+    text = re.sub(r"\b[a-z]-?\d+\b", " ", text)                                                  # plot M-37
     used = {Decimal(str(i.qty)) for i in inquiry.items if i.qty is not None}
+    if inquiry.payment and inquiry.payment != "cash":
+        used.add(Decimal(inquiry.payment.split("_")[1]))
+    if inquiry.needed_by:
+        used.add(Decimal(inquiry.needed_by.day))
     for item in inquiry.items:                                   # "18 ltr" paint and "300" tray are sizes, not orders
         for product in [get(s) for s in (item.sku, *item.candidates) if get(s)]:
             used |= set(product.contains.values())
             used |= {Decimal(str(s)) for p in families()[product.family].products for s in p.sizes_mm}
-    left = sorted({Decimal(n) for n in re.findall(rf"(?<![\w.]){extract_rules.NUM}(?!\w)", sizes_out)} - used)
+    left = sorted({Decimal(n) for n in re.findall(rf"(?<![\w.]){num}(?!\w)", text)} - used)
     if not left:
         return []
     numbers = ", ".join(f"{n:f}" for n in left)
     return [Flag(code="unused_number", level="check",
                  text=f"The message also says {numbers}, which is not in this quote. Check that nothing was missed.")]
+
+
+def check_place(message: str, inquiry: Inquiry) -> list[Flag]:
+    """The delivery fee depends on the emirate, so compare the reader's answer with our own list of places."""
+    listed, _ = extract_rules.take_place(normalise(message))
+    if not inquiry.emirate or listed == inquiry.emirate:
+        return []
+    if listed:
+        return [Flag(code="place_differs", level="check",
+                     text=f"The reader says {inquiry.emirate}, but our list of places says {listed}.")]
+    return [Flag(code="place_guessed", level="note",
+                 text=f"The reader worked out {inquiry.emirate} from a place that is not on our list.")]
 
 
 def check_quote(inquiry: Inquiry, lines: list[QuoteLine], totals: Totals | None, ready_on: date | None) -> list[Flag]:

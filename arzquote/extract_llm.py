@@ -7,18 +7,19 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import time
 from dataclasses import dataclass
 from datetime import date, timedelta
-from pathlib import Path
 
 import httpx
 from pydantic import ValidationError
 
 from .catalog import products
+from .env import ROOT
 from .models import Inquiry
 
-CACHE = Path("var/llm_cache")
+CACHE = ROOT / "var" / "llm_cache"
 
 SYSTEM = """You read messages sent to a building-materials trader in Dubai. Buyers write in English, Arabic or \
 Hinglish (Hindi or Urdu in Latin letters), often with typos and short forms.
@@ -45,15 +46,20 @@ class Settings:
     base_url: str
     api_key: str
     model: str
+    temperature: float | None = None          # left out unless set: some newer models reject or advise against it
     timeout: float = 40.0
+    waits: tuple[int, ...] = (2,)             # pauses before trying again when the endpoint is busy
 
     @classmethod
     def from_env(cls) -> Settings | None:
         """None when no model is set up, so the app runs on the rules reader."""
-        model, base_url = os.getenv("LLM_MODEL", "").strip(), os.getenv("LLM_BASE_URL", "").strip()
-        if not (model and base_url):
+        model, base_url, key = (os.getenv(f"LLM_{name}", "").strip() for name in ("MODEL", "BASE_URL", "API_KEY"))
+        on_this_machine = re.match(r"https?://(localhost|127\.0\.0\.1)\b", base_url)
+        if not (model and base_url and (key or on_this_machine)):
             return None
-        return cls(base_url.rstrip("/"), os.getenv("LLM_API_KEY", "").strip(), model)
+        temperature = os.getenv("LLM_TEMPERATURE", "").strip()
+        return cls(base_url.rstrip("/"), key, model,
+                   float(temperature) if temperature else None)
 
 
 @dataclass
@@ -61,6 +67,7 @@ class Reading:
     inquiry: Inquiry
     tokens_in: int = 0
     tokens_out: int = 0
+    ms: int = 0
     cached: bool = False
 
 
@@ -82,8 +89,9 @@ def read(message: str, received: date, settings: Settings, client: httpx.Client 
     path = CACHE / f"{key}.json"
     if use_cache and path.exists():
         saved = json.loads(path.read_text(encoding="utf-8"))
-        return Reading(Inquiry.model_validate(saved["inquiry"]), saved["in"], saved["out"], cached=True)
+        return Reading(Inquiry.model_validate(saved["inquiry"]), saved["in"], saved["out"], saved["ms"], cached=True)
 
+    start = time.perf_counter()
     tokens_in = tokens_out = 0
     problem = ""
     for _ in range(2):                                   # one normal try, then one chance to fix a bad answer
@@ -96,11 +104,12 @@ def read(message: str, received: date, settings: Settings, client: httpx.Client 
             messages = messages + [{"role": "assistant", "content": text[:2000]},
                                    {"role": "user", "content": f"That did not match the schema: {problem}\nSend the corrected JSON only."}]
             continue
+        ms = round((time.perf_counter() - start) * 1000)
         if use_cache:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps({"inquiry": inquiry.model_dump(mode="json"), "in": tokens_in, "out": tokens_out},
-                                       ensure_ascii=False), encoding="utf-8")
-        return Reading(inquiry, tokens_in, tokens_out)
+            path.write_text(json.dumps({"inquiry": inquiry.model_dump(mode="json"), "in": tokens_in, "out": tokens_out,
+                                        "ms": ms}, ensure_ascii=False), encoding="utf-8")
+        return Reading(inquiry, tokens_in, tokens_out, ms)
     raise LLMError(f"No valid JSON after two tries: {problem}")
 
 
@@ -124,15 +133,17 @@ def _ask(messages: list[dict], settings: Settings, client: httpx.Client | None) 
     headers = {"Authorization": f"Bearer {settings.api_key}"} if settings.api_key else {}
     try:
         for response_format in (schema, {"type": "json_object"}):       # not every endpoint takes a schema
-            body = {"model": settings.model, "messages": messages, "temperature": 0, "response_format": response_format}
+            body = {"model": settings.model, "messages": messages, "response_format": response_format}
+            if settings.temperature is not None:
+                body["temperature"] = settings.temperature
             if response_format is not schema:
                 body["messages"] = [{**messages[0], "content": messages[0]["content"] + "\n\nJSON schema:\n"
                                      + json.dumps(Inquiry.model_json_schema())}, *messages[1:]]
-            answer = _post(client, f"{settings.base_url}/chat/completions", headers, body)
+            answer = _post(client, f"{settings.base_url}/chat/completions", headers, body, settings.waits)
             if answer.status_code == 400 and response_format is schema:
                 continue
             if answer.status_code != 200:
-                raise LLMError(f"The model endpoint answered {answer.status_code}")
+                raise LLMError(f"The model endpoint answered {answer.status_code}: {_reason(answer)}")
             data = answer.json()
             usage = data.get("usage") or {}
             return (data["choices"][0]["message"].get("content") or "", usage.get("prompt_tokens", 0),
@@ -145,11 +156,21 @@ def _ask(messages: list[dict], settings: Settings, client: httpx.Client | None) 
             client.close()
 
 
-def _post(client: httpx.Client, url: str, headers: dict, body: dict) -> httpx.Response:
+def _post(client: httpx.Client, url: str, headers: dict, body: dict, waits: tuple[int, ...]) -> httpx.Response:
     """Wait and try again when a free tier says 'too many requests' or is briefly overloaded."""
-    for wait in (2, 6, 15, None):
+    for wait in (*waits, None):
         answer = client.post(url, headers=headers, json=body)
         if answer.status_code not in (429, 500, 502, 503) or wait is None:
-            return answer
-        time.sleep(min(float(answer.headers.get("retry-after") or wait), 60))
+            break
+        time.sleep(wait)
     return answer
+
+
+def _reason(answer: httpx.Response) -> str:
+    """The endpoint's own explanation, shortened. It never contains our key."""
+    try:
+        data = answer.json()
+        data = data[0] if isinstance(data, list) else data
+        return str(data["error"]["message"])[:160]
+    except (ValueError, KeyError, IndexError, TypeError):
+        return answer.reason_phrase or "no reason given"

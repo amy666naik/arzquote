@@ -61,7 +61,7 @@ def read(message: str, received: date) -> Inquiry:
     text = hide_other_numbers(text)
     needed_by, text = take_date(text, received)
     payment, text = take_payment(text)
-    emirate, text = _place(text)
+    emirate, text = take_place(text)
     pickup, text = _take(rf"(?<!\w)({PICKUP})(?!\w)", text)
     items = _items(text)
     if not items or (all(i.qty is None for i in items) and re.search(AFTER_SALES, text)):
@@ -137,7 +137,7 @@ def take_payment(text: str) -> tuple[str | None, str]:
     return ("cash" if cash else None), text
 
 
-def _place(text: str) -> tuple[str | None, str]:
+def take_place(text: str) -> tuple[str | None, str]:
     named, area = None, None
     for name, emirate, is_emirate in places():
         match = has_word(text, name)

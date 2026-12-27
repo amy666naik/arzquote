@@ -1,0 +1,7 @@
+fastapi~=0.169.0
+httpx~=0.29.0
+mcp~=2.4
+pydantic~=2.14
+rapidfuzz~=4.0
+streamlit~=1.69
+uvicorn[standard]~=0.58.0

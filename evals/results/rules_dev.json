@@ -3,12 +3,13 @@
  "split": "dev",
  "overall": {
   "messages": 24,
-  "whole_message_right": 24,
-  "whole_message_pct": 100.0,
+  "whole_message_right": 23,
+  "whole_message_pct": 95.8,
   "intent_pct": 100.0,
   "item_f1": 100.0,
   "quantity_pct": 100.0,
   "field_pct": {
+   "language": 95.8,
    "emirate": 100.0,
    "pickup": 100.0,
    "needed_by": 100.0,
@@ -18,6 +19,7 @@
   },
   "wrong_but_not_flagged": 0,
   "requests_ignored": 0,
+  "false_alarms": 0,
   "invented_values_removed": 0
  },
  "by_language": {
@@ -29,6 +31,7 @@
    "item_f1": 100.0,
    "quantity_pct": 100.0,
    "field_pct": {
+    "language": 100.0,
     "emirate": 100.0,
     "pickup": 100.0,
     "needed_by": 100.0,
@@ -38,6 +41,7 @@
    },
    "wrong_but_not_flagged": 0,
    "requests_ignored": 0,
+   "false_alarms": 0,
    "invented_values_removed": 0
   },
   "ar": {
@@ -48,6 +52,7 @@
    "item_f1": 100.0,
    "quantity_pct": 100.0,
    "field_pct": {
+    "language": 100.0,
     "emirate": 100.0,
     "pickup": 100.0,
     "needed_by": 100.0,
@@ -57,16 +62,18 @@
    },
    "wrong_but_not_flagged": 0,
    "requests_ignored": 0,
+   "false_alarms": 0,
    "invented_values_removed": 0
   },
   "hi": {
    "messages": 8,
-   "whole_message_right": 8,
-   "whole_message_pct": 100.0,
+   "whole_message_right": 7,
+   "whole_message_pct": 87.5,
    "intent_pct": 100.0,
    "item_f1": 100.0,
    "quantity_pct": 100.0,
    "field_pct": {
+    "language": 87.5,
     "emirate": 100.0,
     "pickup": 100.0,
     "needed_by": 100.0,
@@ -76,8 +83,18 @@
    },
    "wrong_but_not_flagged": 0,
    "requests_ignored": 0,
+   "false_alarms": 0,
    "invented_values_removed": 0
   }
  },
- "mistakes": []
+ "mistakes": [
+  {
+   "id": "hi-d08",
+   "text": "safety helmet 40 pcs aur gloves 10 darjan aur safety shoes 40 jodi, RAK",
+   "misses": [
+    "language: read en, should be hi"
+   ],
+   "flagged": true
+  }
+ ]
 }

@@ -112,5 +112,6 @@ class Draft(BaseModel):
     valid_until: date | None = None
     reply: str = ""
     ms: int = 0
+    cached: bool = False
     tokens_in: int = 0
     tokens_out: int = 0
