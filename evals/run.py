@@ -196,7 +196,7 @@ def main() -> int:
         print(f"Stopped at the first message. {error}\nTo see which models your key can use: python -m evals.run --models")
         return 1
     show(result)
-    path = RESULTS / f"{args.reader}_{args.split}.json"
+    path = RESULTS / f"{re.sub(r'[^a-z0-9.]+', '-', result['reader'].lower())}_{args.split}.json"     # one file per model
     if args.check:
         same = path.exists() and json.loads(path.read_text(encoding="utf-8")) == json.loads(json.dumps(result))
         print("\nSaved result matches." if same else "\nThe saved result is out of date. Run this again without --check.")

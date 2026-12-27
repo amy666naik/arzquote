@@ -191,6 +191,7 @@ def accuracy() -> None:
     st.header("How often it reads a message right", anchor=False)
     st.write("A message only counts when everything is right: every product and quantity, the place, the date, the payment terms and the reply language.")
     saved = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((HERE / "evals" / "results").glob("*.json"))]
+    saved.sort(key=lambda r: r["reader"] != "rules")
     names = {"test": "Clean messages", "hard": "Messy messages"}
     share = lambda s: f"{s['whole_message_right']} of {s['messages']} ({s['whole_message_pct']:.0f}%)"  # noqa: E731
     for split, name in names.items():

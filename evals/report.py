@@ -24,7 +24,8 @@ def cell(s: dict) -> str:
 
 
 def table() -> str:
-    saved = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(RESULTS.glob("*.json"), reverse=True)]
+    saved = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(RESULTS.glob("*.json"))]
+    saved.sort(key=lambda r: r["reader"] != "rules")         # the baseline comes first
     rows = ["| Messages | Reader | All | English | Arabic | Hinglish and Urdu | Wrong items, no warning |", "|---|---|---|---|---|---|---|"]
     for split, name in SETS.items():
         for r in [r for r in saved if r["split"] == split]:
