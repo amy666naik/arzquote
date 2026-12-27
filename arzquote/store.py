@@ -49,7 +49,7 @@ def get(inquiry_id: int) -> dict | None:
     return dict(row) if row else None
 
 
-def approve(inquiry_id: int, reply: str, by: str, manager: bool = False) -> dict:
+def approve(inquiry_id: int, reply: str, by: str, checked: bool = False, manager: bool = False) -> dict:
     """Save the approved reply. Nothing is sent from here; sending is the next system's job."""
     row = get(inquiry_id)
     if row is None:
@@ -62,8 +62,8 @@ def approve(inquiry_id: int, reply: str, by: str, manager: bool = False) -> dict
     edited = reply.strip() != draft.reply.strip()
     if draft.status == "not_a_quote":
         raise NotAllowed("This message is not a price request.")
-    if draft.status == "stop" and not edited:
-        raise NotAllowed("This draft has a problem that must be fixed in the reply first.")
+    if any(f.level == "check" for f in draft.flags) and not checked:
+        raise NotAllowed("Look at the warnings first, then confirm that you have checked them.")
     if any(f.level == "manager" for f in draft.flags) and not manager:
         raise NotAllowed("A manager has to approve this one.")
     with closing(_db()) as db, db:

@@ -88,10 +88,10 @@ class Question(BaseModel):
 
 
 class Flag(BaseModel):
-    """A note for staff. 'stop' means do not send yet, 'manager' needs sign-off, 'note' is for information."""
+    """A note for staff. 'check' has to be ticked off before approval, 'manager' needs sign-off, 'note' is information."""
 
     code: str
-    level: Literal["stop", "manager", "note"]
+    level: Literal["check", "manager", "note"]
     text: str
 
 
@@ -102,7 +102,7 @@ class Draft(BaseModel):
     message: str
     read_by: str
     inquiry: Inquiry
-    status: Literal["ready", "needs_buyer", "needs_manager", "stop", "not_a_quote"]
+    status: Literal["ready", "needs_buyer", "needs_manager", "check", "not_a_quote"]
     lines: list[QuoteLine] = Field(default_factory=list)
     totals: Totals | None = None
     not_stocked: list[str] = Field(default_factory=list)

@@ -1,6 +1,7 @@
 """Score a reader against the labelled messages.
 
     python -m evals.run                          rules reader on the held-out test messages
+    python -m evals.run --split hard             typos, slang, corrections, Arabizi, Urdu script and tricks
     python -m evals.run --split dev              the messages the rules were written against
     python -m evals.run --reader llm             the model set in .env (answers are cached, so a stopped run can resume)
     python -m evals.run --check                  fail if the saved result no longer matches the code
@@ -28,7 +29,8 @@ from arzquote.pipeline import make_draft
 from arzquote.text import normalise
 
 RESULTS = Path(__file__).parent / "results"
-FIELDS = ("emirate", "pickup", "needed_by", "payment", "company", "trn")
+FIELDS = ("language", "emirate", "pickup", "needed_by", "payment", "company", "trn")
+READING_FLAGS = {"invented_qty", "odd_qty", "invented_trn", "unused_number"}
 LANGS = ("en", "ar", "hi")
 
 
@@ -57,7 +59,7 @@ def same_product(want: dict, item: ItemAsk) -> bool:
 
 
 def score(row: dict, draft: Draft) -> dict:
-    want, got = row["expect"], draft.inquiry
+    want, got = {**row["expect"], "language": row["lang"]}, draft.inquiry
     left, matched, right_qty, misses = list(got.items), 0, 0, []
     for w in want["items"]:
         name = w.get("sku") or w.get("unknown") or "/".join(w["candidates"])
@@ -87,7 +89,8 @@ def score(row: dict, draft: Draft) -> dict:
     return {"id": row["id"], "lang": row["lang"], "text": row["text"], "ok": intent_ok and items_ok and all(fields.values()),
             "intent_ok": intent_ok, "items_ok": items_ok, "wanted": len(want["items"]), "found": len(got.items),
             "matched": matched, "right_qty": right_qty, "fields": fields, "misses": misses, "status": draft.status,
-            "unflagged": bool(draft.lines) and not items_ok and draft.status != "stop",
+            "unflagged": bool(draft.lines) and not items_ok and draft.status != "check",
+            "false_alarm": items_ok and any(f.code in READING_FLAGS for f in draft.flags),
             "ignored": want["intent"] == "quote" and got.intent == "other",
             "removed": sum(f.code.startswith("invented") for f in draft.flags),
             "read_by": draft.read_by, "ms": draft.ms, "tokens_in": draft.tokens_in, "tokens_out": draft.tokens_out}
@@ -107,6 +110,7 @@ def summarise(scored: list[dict]) -> dict:
         "field_pct": {f: share(sum(s["fields"][f] for s in scored), n) for f in FIELDS},
         "wrong_but_not_flagged": sum(s["unflagged"] for s in scored),
         "requests_ignored": sum(s["ignored"] for s in scored),
+        "false_alarms": sum(s["false_alarm"] for s in scored),
         "invented_values_removed": sum(s["removed"] for s in scored),
     }
 
@@ -130,17 +134,17 @@ def run(split: str, settings: Settings | None, per_minute: int) -> dict:
                         "slowest_ms": max((s["ms"] for s in live), default=None)}
         out["tokens_per_message"] = {"in": round(statistics.mean(s["tokens_in"] for s in scored)),
                                      "out": round(statistics.mean(s["tokens_out"] for s in scored))}
-    out["mistakes"] = [{"id": s["id"], "text": s["text"], "misses": s["misses"], "flagged": s["status"] == "stop"}
+    out["mistakes"] = [{"id": s["id"], "text": s["text"], "misses": s["misses"], "flagged": s["status"] == "check"}
                        for s in scored if not s["ok"]]
     return out
 
 
 def show(result: dict) -> None:
     print(f"\n{result['reader']} on the {result['split']} messages")
-    print(f"{'':12}{'messages':>9}{'all right':>11}{'items F1':>10}{'quantity':>10}{'unflagged':>11}{'ignored':>9}")
+    print(f"{'':12}{'messages':>9}{'all right':>11}{'items F1':>10}{'quantity':>10}{'unflagged':>11}{'ignored':>9}{'false alarm':>13}")
     for name, s in [("all", result["overall"]), *result["by_language"].items()]:
         print(f"{name:12}{s['messages']:>9}{s['whole_message_right']:>5} ({s['whole_message_pct']:.0f}%){s['item_f1']:>10}"
-              f"{s['quantity_pct']:>9}%{s['wrong_but_not_flagged']:>11}{s['requests_ignored']:>9}")
+              f"{s['quantity_pct']:>9}%{s['wrong_but_not_flagged']:>11}{s['requests_ignored']:>9}{s['false_alarms']:>13}")
     print("fields:", ", ".join(f"{k} {v}%" for k, v in result["overall"]["field_pct"].items()))
     for m in result["mistakes"]:
         print(f"  {m['id']}: {'; '.join(m['misses'])}")
@@ -149,7 +153,7 @@ def show(result: dict) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--reader", choices=("rules", "llm"), default="rules")
-    parser.add_argument("--split", choices=("dev", "test"), default="test")
+    parser.add_argument("--split", choices=("dev", "test", "hard"), default="test")
     parser.add_argument("--per-minute", type=int, default=10, help="most model calls per minute, for free-tier limits")
     parser.add_argument("--check", action="store_true", help="compare with the saved result instead of saving")
     args = parser.parse_args()

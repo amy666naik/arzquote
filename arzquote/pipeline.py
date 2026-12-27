@@ -10,7 +10,7 @@ import httpx
 
 from . import extract_llm, extract_rules, pricing, reply
 from .catalog import families, get, to_selling_units
-from .checks import check_quote, check_reading
+from .checks import check_nothing_missed, check_quote, check_reading
 from .models import Draft, Flag, Inquiry, Option, Question
 
 
@@ -33,6 +33,8 @@ def make_draft(message: str, received: date | None = None, settings: extract_llm
     else:
         inquiry = extract_rules.read(message, received)
     inquiry, found = check_reading(message, inquiry)
+    if inquiry.intent == "quote":
+        found += check_nothing_missed(message, received, inquiry)
     draft = build(message, received, inquiry, flags + found, read_by)
     draft.ms = round((time.perf_counter() - start) * 1000)
     draft.tokens_in, draft.tokens_out = tokens
@@ -79,7 +81,7 @@ def build(message: str, received: date, inquiry: Inquiry, flags: list[Flag], rea
     flags = flags + check_quote(inquiry, lines, totals, ready_on)
 
     levels = {f.level for f in flags}
-    status = ("stop" if "stop" in levels else "needs_buyer" if questions else
+    status = ("check" if "check" in levels else "needs_buyer" if questions else
               "needs_manager" if "manager" in levels else "ready")
     draft = Draft(received=received, message=message, read_by=read_by, inquiry=inquiry, status=status, lines=lines,
                   totals=totals, not_stocked=not_stocked, questions=questions, flags=flags, ready_on=ready_on,

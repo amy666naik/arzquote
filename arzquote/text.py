@@ -159,7 +159,7 @@ def _plain(value: Decimal) -> str:
 def numbers_in(text: str) -> set[Decimal]:
     """Every number the message contains, written as digits or words. Used to catch invented figures."""
     clean = normalise(text)
-    found: set[Decimal] = set()
+    found = {Decimal(n) * 1000 for n in re.findall(r"(\d+(?:\.\d+)?) ?k\b", clean)}
     for lang in {detect_language(text), "en"}:
         for match in re.findall(r"\d+(?:\.\d+)?", words_to_digits(clean, lang)):
             found.add(Decimal(match))

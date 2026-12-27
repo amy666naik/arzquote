@@ -8,10 +8,11 @@ from decimal import Decimal
 
 from rapidfuzz import fuzz
 
-from .catalog import get
+from . import extract_rules
+from .catalog import families, get
 from .models import Flag, Inquiry, QuoteLine, Totals
 from .pricing import rules
-from .text import normalise, numbers_in
+from .text import detect_language, normalise, numbers_in, words_to_digits
 
 MAX_QTY = 100_000
 
@@ -26,17 +27,17 @@ def check_reading(message: str, inquiry: Inquiry) -> tuple[Inquiry, list[Flag]]:
         if item.qty is None:
             continue
         if Decimal(str(item.qty)) not in written:
-            flags.append(Flag(code="invented_qty", level="stop",
+            flags.append(Flag(code="invented_qty", level="check",
                               text=f"The reader gave {item.qty:g} for {name}, but that number is not in the message. "
                                    "It has been removed. Check the message yourself."))
             item.qty = None
         elif not 0 < item.qty <= MAX_QTY:
-            flags.append(Flag(code="odd_qty", level="stop", text=f"{item.qty:g} is an unusual quantity for {name}."))
+            flags.append(Flag(code="odd_qty", level="check", text=f"{item.qty:g} is an unusual quantity for {name}."))
             item.qty = None
     if inquiry.trn:
         digits = re.sub(r"\D", "", inquiry.trn)
         if digits not in re.sub(r"[\s-]", "", normalise(message)):
-            flags.append(Flag(code="invented_trn", level="stop", text="The reader gave a TRN that is not in the message. "
+            flags.append(Flag(code="invented_trn", level="check", text="The reader gave a TRN that is not in the message. "
                                                                       "It has been removed."))
             inquiry.trn = None
         elif not re.fullmatch(r"1\d{14}", digits):
@@ -52,13 +53,34 @@ def check_reading(message: str, inquiry: Inquiry) -> tuple[Inquiry, list[Flag]]:
     return inquiry, flags
 
 
+def check_nothing_missed(message: str, received: date, inquiry: Inquiry) -> list[Flag]:
+    """Every number in the message should end up somewhere. One that doesn't may be a line the reader skipped."""
+    text = words_to_digits(normalise(message), detect_language(message))
+    text = extract_rules.hide_other_numbers(re.sub(r"\b1\d{14}\b", " ", text))
+    _, text = extract_rules.take_date(text, received)
+    _, text = extract_rules.take_payment(text)
+    sizes_out = re.sub(rf"{extract_rules.NUM} ?(?:x|by) ?{extract_rules.NUM}", " ", text)
+    sizes_out = re.sub(rf"{extract_rules.NUM} ?(?:mm|cm|ملم|مم|سم|سانتي|سنتي|inch(?:es)?|انش|بوصه|\"|%)", " ", sizes_out)
+    used = {Decimal(str(i.qty)) for i in inquiry.items if i.qty is not None}
+    for item in inquiry.items:                                   # "18 ltr" paint and "300" tray are sizes, not orders
+        for product in [get(s) for s in (item.sku, *item.candidates) if get(s)]:
+            used |= set(product.contains.values())
+            used |= {Decimal(str(s)) for p in families()[product.family].products for s in p.sizes_mm}
+    left = sorted({Decimal(n) for n in re.findall(rf"(?<![\w.]){extract_rules.NUM}(?!\w)", sizes_out)} - used)
+    if not left:
+        return []
+    numbers = ", ".join(f"{n:f}" for n in left)
+    return [Flag(code="unused_number", level="check",
+                 text=f"The message also says {numbers}, which is not in this quote. Check that nothing was missed.")]
+
+
 def check_quote(inquiry: Inquiry, lines: list[QuoteLine], totals: Totals | None, ready_on: date | None) -> list[Flag]:
     """Business rules on the priced quote: stock, dates and who has to sign it off."""
     flags = []
     for line in lines:
         product = get(line.sku)
         if line.qty > product.stock:
-            flags.append(Flag(code="low_stock", level="stop",
+            flags.append(Flag(code="low_stock", level="check",
                               text=f"Only {product.stock:,} of {line.name} in stock; the buyer wants {line.qty:,}."))
     seen = [line.sku for line in lines]
     for sku in sorted({s for s in seen if seen.count(s) > 1}):

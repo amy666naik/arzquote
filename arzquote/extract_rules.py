@@ -58,9 +58,9 @@ def read(message: str, received: date) -> Inquiry:
     text = words_to_digits(normalise(message), lang)
     trn, text = _take(r"(?:trn|رقم ضريبي|الرقم الضريبي)?[\s:#]*\b(1\d{14})\b", text)
     company, text = _company(message, text)
-    text = _hide_other_numbers(text)
-    needed_by, text = _date(text, received)
-    payment, text = _payment(text)
+    text = hide_other_numbers(text)
+    needed_by, text = take_date(text, received)
+    payment, text = take_payment(text)
     emirate, text = _place(text)
     pickup, text = _take(rf"(?<!\w)({PICKUP})(?!\w)", text)
     items = _items(text)
@@ -89,14 +89,14 @@ def _company(message: str, text: str) -> tuple[str | None, str]:
     return company, text.replace(normalise(company), CUT)
 
 
-def _hide_other_numbers(text: str) -> str:
+def hide_other_numbers(text: str) -> str:
     text = re.sub(r"(?:\+|00)?971[\d\s-]{7,}|\b05\d[\s-]?\d{3}[\s-]?\d{4}\b", CUT, text)
     text = re.sub(r"(?:industrial area|street|road|plot|warehouse|villa|gate|phase|shop|office)\s*(?:no\.?\s*)?\d+",
                   CUT, text)
     return re.sub(r"(?m)^\s*(?:\d{1,2}[).]|[-•*])\s+", "", text)
 
 
-def _date(text: str, received: date) -> tuple[date | None, str]:
+def take_date(text: str, received: date) -> tuple[date | None, str]:
     lead = r"(?:(?:need(?:ed)? )?(?:by|before|on|until) |قبل |يوم )*"
     match = re.search(rf"{lead}\b(\d{{1,2}})[/-](\d{{1,2}})(?:[/-](\d{{2,4}}))?\b(?!\s*(?:inch|\"))", text)
     if match:
@@ -126,7 +126,7 @@ def _date(text: str, received: date) -> tuple[date | None, str]:
     return None, text
 
 
-def _payment(text: str) -> tuple[str | None, str]:
+def take_payment(text: str) -> tuple[str | None, str]:
     for pattern, days, kind in ((rf"(\d{{2,3}}) ?{DAYS} (?:ka )?({CREDIT}|{CHEQUE})(?!\w)", 1, 2),
                                 (rf"(?<!\w)({CREDIT}|{CHEQUE}) (?:of |for )?(\d{{2,3}}) ?{DAYS}(?: ka)?", 2, 1)):
         match = re.search(pattern, text)

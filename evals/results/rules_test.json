@@ -1,0 +1,100 @@
+{
+ "reader": "rules",
+ "split": "test",
+ "overall": {
+  "messages": 36,
+  "whole_message_right": 34,
+  "whole_message_pct": 94.4,
+  "intent_pct": 100.0,
+  "item_f1": 99.0,
+  "quantity_pct": 96.1,
+  "field_pct": {
+   "emirate": 100.0,
+   "pickup": 100.0,
+   "needed_by": 100.0,
+   "payment": 100.0,
+   "company": 100.0,
+   "trn": 100.0
+  },
+  "wrong_but_not_flagged": 1,
+  "requests_ignored": 0,
+  "invented_values_removed": 0
+ },
+ "by_language": {
+  "en": {
+   "messages": 12,
+   "whole_message_right": 12,
+   "whole_message_pct": 100.0,
+   "intent_pct": 100.0,
+   "item_f1": 100.0,
+   "quantity_pct": 100.0,
+   "field_pct": {
+    "emirate": 100.0,
+    "pickup": 100.0,
+    "needed_by": 100.0,
+    "payment": 100.0,
+    "company": 100.0,
+    "trn": 100.0
+   },
+   "wrong_but_not_flagged": 0,
+   "requests_ignored": 0,
+   "invented_values_removed": 0
+  },
+  "ar": {
+   "messages": 12,
+   "whole_message_right": 11,
+   "whole_message_pct": 91.7,
+   "intent_pct": 100.0,
+   "item_f1": 97.0,
+   "quantity_pct": 94.1,
+   "field_pct": {
+    "emirate": 100.0,
+    "pickup": 100.0,
+    "needed_by": 100.0,
+    "payment": 100.0,
+    "company": 100.0,
+    "trn": 100.0
+   },
+   "wrong_but_not_flagged": 1,
+   "requests_ignored": 0,
+   "invented_values_removed": 0
+  },
+  "hi": {
+   "messages": 12,
+   "whole_message_right": 11,
+   "whole_message_pct": 91.7,
+   "intent_pct": 100.0,
+   "item_f1": 100.0,
+   "quantity_pct": 93.8,
+   "field_pct": {
+    "emirate": 100.0,
+    "pickup": 100.0,
+    "needed_by": 100.0,
+    "payment": 100.0,
+    "company": 100.0,
+    "trn": 100.0
+   },
+   "wrong_but_not_flagged": 0,
+   "requests_ignored": 0,
+   "invented_values_removed": 0
+  }
+ },
+ "mistakes": [
+  {
+   "id": "ar-t12",
+   "text": "غراء بلاط 90 كيس وترويبة بيضاء 25 كيس، الفجيرة، يوم 18/1",
+   "misses": [
+    "missed GRT-WHT-5"
+   ],
+   "flagged": false
+  },
+  {
+   "id": "hi-t03",
+   "text": "ek hazaar piece led panel 60 by 60, dubai silicon oasis",
+   "misses": [
+    "LED-6060-40: read None, should be 1000"
+   ],
+   "flagged": false
+  }
+ ]
+}
