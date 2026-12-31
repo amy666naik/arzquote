@@ -23,6 +23,15 @@ def test_tools_are_listed():
     assert asyncio.run(go()) == {"search_products", "price_items", "draft_quote"}
 
 
+def test_tools_say_they_only_read():
+    async def go():
+        async with mcp.Client(server) as client:
+            return {t.name: t.annotations for t in (await client.list_tools()).tools}
+    hints = asyncio.run(go())
+    assert all(h.read_only_hint and h.idempotent_hint and h.destructive_hint is False for h in hints.values())
+    assert {name for name, h in hints.items() if h.open_world_hint} == {"draft_quote"}
+
+
 def test_search_works_in_arabic_and_hides_cost():
     text = call("search_products", query="اسمنت").content[0].text
     assert "CEM-OPC-50" in text and "cost" not in text

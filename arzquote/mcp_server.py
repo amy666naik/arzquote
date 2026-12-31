@@ -11,6 +11,7 @@ from decimal import Decimal
 from typing import Literal
 
 from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field
 
 from . import catalog, pricing
@@ -24,6 +25,11 @@ server = MCPServer("ArzQuote", instructions="Quotes from one company's own price
                                             "from these tools and never work them out yourself. Drafts need a person's "
                                             "approval before they go to a buyer.")
 
+# Every tool only reads: nothing is saved or sent, and calling one twice changes nothing.
+LOCAL = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False)
+# draft_quote is the only one that can go outside: it sends the message to a language model, if one is set up.
+MAY_ASK_MODEL = LOCAL.model_copy(update={"open_world_hint": True})
+
 
 class Item(BaseModel):
     sku: str = Field(description="A SKU from search_products")
@@ -31,14 +37,14 @@ class Item(BaseModel):
     unit: Unit | None = Field(None, description="The buyer's unit, such as ton or sqm. Leave out for selling units")
 
 
-@server.tool()
+@server.tool(annotations=LOCAL)
 def search_products(query: str) -> list[dict]:
     """Find products by name in English, Arabic or Hinglish. Returns the list price before tax, and the stock."""
     return [{"sku": p.sku, "name": p.title(), "price": current().cash(p.price), "per": p.unit, "in_stock": p.stock,
              "lead_days": p.lead_days} for p in catalog.search(query)]
 
 
-@server.tool()
+@server.tool(annotations=LOCAL)
 def price_items(items: list[Item], deliver_to: str | None = None, pickup: bool = False) -> dict:
     """Price a list of items, with volume discount, delivery and tax. deliver_to is a delivery zone, such as Dubai."""
     zones = current().zones
@@ -62,7 +68,7 @@ def price_items(items: list[Item], deliver_to: str | None = None, pickup: bool =
             "totals": pricing.totals(lines, deliver_to, pickup).model_dump(mode="json"), "problems": problems}
 
 
-@server.tool()
+@server.tool(annotations=MAY_ASK_MODEL)
 def draft_quote(message: str) -> dict:
     """Turn a buyer's message, copied as it is, into a quote draft with warnings and a reply in the buyer's language."""
     draft = make_draft(message, settings=Settings.from_env())

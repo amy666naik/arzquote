@@ -135,7 +135,7 @@ It then shows up in the app. Add a `golden.jsonl` with some real messages from i
 |---|---|
 | A CRM or a website form | `uvicorn arzquote.api:app`, then `POST /inquiries`. Try it at `/docs`. |
 | WhatsApp Business | Point the webhook at `/webhooks/whatsapp`. Signatures are checked and repeats are ignored. It is tested with the message format in Meta's documentation, not yet with a live number. |
-| An AI assistant | The MCP server gives it three tools: `search_products`, `price_items` and `draft_quote`. |
+| An AI assistant | The MCP server gives it three tools: `search_products`, `price_items` and `draft_quote`. All three only read, and are labelled that way. |
 
 The API takes a `business` with each message. WhatsApp and MCP serve one business at a time, set with `BUSINESS=bengaluru-it`.
 
