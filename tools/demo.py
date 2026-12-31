@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 import tomllib
@@ -38,8 +39,11 @@ def main() -> None:
             if file.suffix == ".py" and "__pyinstaller" not in file.parts:
                 out.write(file.locate(), file.as_posix())
     page = (ROOT / "demo" / "index.html").read_text(encoding="utf-8")
-    assert "/*CONFIG*/{}" in page
-    (SITE / "index.html").write_text(page.replace("/*CONFIG*/{}", json.dumps(config())), encoding="utf-8")
+    version = hashlib.sha256(b"".join(p.read_bytes() for p in sorted(app))).hexdigest()[:10]        # so that nobody gets a new page with an old app
+    for mark, value in (("/*CONFIG*/{}", json.dumps(config())), ("VERSION", version)):
+        assert mark in page
+        page = page.replace(mark, value)
+    (SITE / "index.html").write_text(page, encoding="utf-8")
     print(f"site/ is ready: {sum(f.stat().st_size for f in SITE.rglob('*') if f.is_file()) / 1e6:.1f} MB")
 
 
