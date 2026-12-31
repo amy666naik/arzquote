@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArzQuote: messy customer messages in, checked quotes out</title>
+<meta name="description" content="Paste a customer's message in English, Arabic or Hinglish and get a priced quote and a reply to approve. Runs in your browser.">
+<link rel="canonical" href="https://amy666naik.github.io/arzquote/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://amy666naik.github.io/arzquote/">
+<meta property="og:title" content="ArzQuote: messy customer messages in, checked quotes out">
+<meta property="og:description" content="Paste a customer's message in English, Arabic or Hinglish and get a priced quote and a reply to approve.">
+<meta property="og:image" content="https://amy666naik.github.io/arzquote/desk.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="static/logo.svg" type="image/svg+xml">
+<link rel="preload" href="arzquote.zip" as="fetch" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build/stlite.css">
+<style>
+@font-face{font-family:Plex;font-weight:400;font-display:swap;src:url(static/IBMPlexSans-Regular.woff2) format("woff2")}
+@font-face{font-family:Plex;font-weight:600;font-display:swap;src:url(static/IBMPlexSans-SemiBold.woff2) format("woff2")}
+@font-face{font-family:"Plex Arabic";font-weight:400;font-display:swap;src:url(static/IBMPlexSansArabic-Regular.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Plex Arabic";font-weight:600;font-display:swap;src:url(static/IBMPlexSansArabic-SemiBold.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+body{margin:0;background:#EDF0EE;color:#16201C}
+#start{position:fixed;inset:0;z-index:10;overflow:auto;background:#EDF0EE;font:400 1.05rem/1.55 Plex,"Plex Arabic",sans-serif}
+#start main{max-width:46rem;margin:0 auto;padding:12vh 1.5rem 3rem}
+#start img.logo{height:44px;display:block;margin-bottom:1.75rem}
+#start h1{font-size:1.75rem;line-height:1.25;font-weight:600;margin:0 0 .75rem;text-wrap:balance}
+#start p{margin:0 0 1rem;max-width:38rem}
+#start a{color:#0B6B47}
+#start .bar{height:4px;background:#C9D1CC;margin:1.5rem 0 .75rem;overflow:hidden}
+#start .bar i{display:block;height:100%;width:0;background:#0B6B47;transition:width 1s linear}
+#start img.shot{width:100%;height:auto;margin-top:1.25rem;border:1px solid #C9D1CC;border-radius:3px}
+@media (prefers-reduced-motion:reduce){#start .bar i{transition:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="start"><main>
+  <img class="logo" src="static/logo.svg" alt="ArzQuote">
+  <h1>Messy customer messages in, checked quotes out</h1>
+  <p>The app is starting. The first visit takes up to a minute, because all of it, Python included, runs in your browser. Nothing you type is sent to a server.</p>
+  <div class="bar"><i></i></div>
+  <p id="state" role="status">Getting Python</p>
+  <p><a href="https://github.com/amy666naik/arzquote">See the code on GitHub</a></p>
+  <img class="shot" src="desk.png" width="2560" height="1932" alt="The desk: an Arabic message asking for steel in tons, a priced quotation, and an Arabic reply">
+</main></div>
+<script type="module">
+const start = document.getElementById("start"), state = document.getElementById("state"), bar = start.querySelector(".bar i");
+const began = Date.now(), url = file => new URL(file, location.href).href;
+const failed = "It hasn't started. Reload the page, or try another browser. The code and screenshots are on GitHub.";
+const timer = setInterval(() => {
+  const s = (Date.now() - began) / 1000;
+  bar.style.width = `${95 * (1 - Math.exp(-s / 18))}%`;          // an estimate: it slows down and never claims to be done
+  if (document.querySelector('[data-testid="stTextArea"]')) { start.remove(); clearInterval(timer); }
+  else if (s > 150) { state.textContent = failed; clearInterval(timer); }
+  else if (s > 12) state.textContent = "Setting up the app";
+}, 400);
+try {
+  const { mount } = await import("https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build/stlite.js");
+  mount({
+    entrypoint: "app.py",
+    archives: [{ url: url("arzquote.zip"), format: "zip" }],
+    requirements: ["pydantic", "httpx"],
+    env: { ARZQUOTE_DEMO: "1" },
+    streamlitConfig: /*CONFIG*/{},
+    disableProgressToasts: true,
+  }, document.getElementById("root"));
+} catch (error) {
+  console.error(error);
+  clearInterval(timer);
+  state.textContent = failed;
+}
+</script>
+</body>
+</html>

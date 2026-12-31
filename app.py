@@ -31,6 +31,7 @@ textarea{unicode-bidi:plaintext;text-align:start}
 </style>""")
 
 HERE = Path(__file__).parent
+DEMO = os.getenv("ARZQUOTE_DEMO") == "1"           # set by the page in demo/, which runs the desk in the visitor's browser
 st.logo(HERE / "static" / "logo.svg", size="large")
 
 STATUS = {
@@ -98,9 +99,13 @@ def desk() -> None:
         if st.button("Draft the quote", type="primary", disabled=not message.strip()):
             with st.spinner("Reading the message"):
                 draft_now(message, use_model)
-        if not configured:
+        if DEMO:
+            st.caption("This demo reads with simple rules, without an AI model. Clean messages work well, and messy ones can go wrong. The Accuracy page "
+                       "shows how often.")
+        elif not configured:
             st.caption("Reading with the rules baseline. It handles clean messages; add a model in .env for messy ones.")
-        st.caption(f"{shop.called('en')} is made up, and so are its prices and buyers. Please don't paste real customer details here.")
+        st.caption(f"{shop.called('en')} is made up, and so are its prices and buyers. "
+                   + ("What you type stays in your browser." if DEMO else "Please don't paste real customer details here."))
 
     row = store.get(st.session_state.current) if st.session_state.get("current") else None
     if not row:
@@ -195,6 +200,8 @@ def log() -> None:
         "Created (local time)": datetime.fromisoformat(r["created_at"]).astimezone(business.load(r["business"]).zone_time).strftime("%Y-%m-%d %H:%M"),
     } for r in rows]
     st.dataframe(table, hide_index=True, column_config={"Message": st.column_config.TextColumn(width="large")})
+    if DEMO:                                       # there is no server to download from; the table has its own CSV button
+        return
     out = io.StringIO()
     writer = csv.DictWriter(out, table[0])
     writer.writeheader()

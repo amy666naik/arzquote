@@ -5,6 +5,8 @@
 
 **An AI assistant that turns messy customer messages in three languages into checked quotes.**
 
+**[Try it in your browser](https://amy666naik.github.io/arzquote/)**. There is nothing to install, and what you type stays on your computer. The demo reads with the plain rules, not an AI model, so give it the clean messages.
+
 A customer writes "bhai do sau piece gypsum board aur pachaas hara wala, 30 din credit" or its Arabic or English version. ArzQuote works out what they want, prices it from the company's own price list, and drafts a reply in their language. A person checks it and approves it.
 
 ![The desk: an Arabic message asking for steel in tons on the left, a priced quotation and an Arabic reply on the right](docs/desk.png)
