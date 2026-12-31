@@ -77,6 +77,8 @@ def session() -> str:
 def choose_business() -> business.Business:
     """The example company being quoted for. The Desk and Business case pages share the choice."""
     keys = business.every()
+    if DEMO:
+        keys.sort(key=lambda k: k != "bengaluru-it")        # the demo opens with rupees and GST
     if st.session_state.get("business") not in keys:
         st.session_state.business = keys[0]
     key = st.selectbox("Example company", keys, index=keys.index(st.session_state.business), format_func=lambda k: business.load(k).label)
@@ -110,9 +112,13 @@ def desk() -> None:
         use_model = False
         if configured:
             use_model = st.segmented_control("Read it with", ["Model", "Rules"], default="Model") == "Model"
-        if st.button("Draft the quote", type="primary", disabled=not message.strip()):
-            with st.spinner("Reading the message"):
-                draft_now(message, use_model)
+        # Never greyed out: the box only hands its text over when it loses the cursor, so a grey button would swallow the first click.
+        if st.button("Draft the quote", type="primary"):
+            if message.strip():
+                with st.spinner("Reading the message"):
+                    draft_now(message, use_model)
+            else:
+                st.info("Paste a message first, or pick an example.")
         if DEMO:
             st.caption("This demo reads with simple rules, without an AI model. Clean messages work well, and messy ones can go wrong. The Accuracy page "
                        "shows how often.")
@@ -159,6 +165,9 @@ def notes(draft: Draft) -> None:
     if not draft.flags and not draft.questions:
         st.write("Nothing unusual. Read the reply once, then approve it.")
     st.caption(f"Read as {LANGUAGE[draft.inquiry.language]} by {draft.read_by} in {f'{draft.ms / 1000:.1f} seconds' if draft.ms >= 1000 else f'{max(draft.ms, 1)} ms'}.")
+    if DEMO:
+        st.caption("Did it read something wrong? [Tell me on GitHub](https://github.com/amy666naik/arzquote/issues/new?template=misread.yml). "
+                   "The wrong ones are the most useful.")
 
 
 def approval(row: dict, draft: Draft, done: bool) -> None:

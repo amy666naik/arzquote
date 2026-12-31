@@ -56,7 +56,7 @@ def tables() -> str:
             speeds[reader] = sum(ms * n for ms, n in timed) / sum(n for _, n in timed) / 1000
     if speeds:
         out += ["", "Typical time for one message: " + ", ".join(f"{called(who)} {seconds:.1f} seconds" for who, seconds in speeds.items()) + "."]
-    labels = [json.loads(line) for b in every() for line in (DATA / b / "golden.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    labels = [json.loads(line) for file in DATA.glob("*/golden.jsonl") for line in file.read_text(encoding="utf-8").splitlines() if line.strip()]
     checked = sum(r["checked"] for r in labels)
     if checked:
         out += ["", f"{checked} of the {len(labels)} answers have been checked by hand, one by one."]

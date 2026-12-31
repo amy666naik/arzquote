@@ -40,7 +40,10 @@ LANGS = ("en", "ar", "hi")
 
 
 def load(split: str, business: str = DEFAULT) -> list[dict]:
-    rows = [json.loads(line) for line in (DATA / business / "golden.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    file = DATA / business / "golden.jsonl"
+    if not file.exists():
+        sys.exit(f"There is nothing to score yet. Put some messages and their right answers in data/{business}/golden.jsonl.")
+    rows = [json.loads(line) for line in file.read_text(encoding="utf-8").splitlines() if line.strip()]
     return [r for r in rows if r["split"] == split]
 
 

@@ -9,7 +9,7 @@
 
 A customer writes "bhai do sau piece gypsum board aur pachaas hara wala, 30 din credit" or its Arabic or English version. ArzQuote works out what they want, prices it from the company's own price list, and drafts a reply in their language. A person checks it and approves it.
 
-![The desk: an Arabic message asking for steel in tons on the left, a priced quotation and an Arabic reply on the right](docs/desk.png)
+[![A Hinglish message is typed in, the quotation appears with GST worked out, a manager approves it, and the reply is ready in Hinglish](docs/demo.gif)](https://amy666naik.github.io/arzquote/)
 
 *Arz* (عرض) means "offer" in Arabic and "request" in Urdu. This tool turns one into the other.
 
@@ -26,7 +26,9 @@ Any company that gets price requests as messages and answers them by hand from a
 
 The second one was added with **three data files and no change to the code**: the company's settings, its products and its delivery areas. See [Adding a company](#adding-a-company).
 
-![The same desk for the Bengaluru company: a Hinglish message, a quotation in rupees with GST, and a Hinglish reply](docs/desk-bengaluru.png)
+The film above is the Bengaluru company. This is the Dubai one, with an Arabic message that asks for steel in tons:
+
+![The desk for the Dubai company: an Arabic message asking for steel in tons on the left, a priced quotation and an Arabic reply on the right](docs/desk.png)
 
 ## What it does
 
@@ -170,10 +172,16 @@ UAE companies with revenue of AED 50 million or more have to issue e-invoices fr
 - It uses one tax rate for each company. A shop that sells goods at different GST rates would need a rate for each product.
 - It never sends anything by itself. That one is on purpose.
 
+## Help make it better
+
+- **Break the demo.** Type the way people really write. If it reads something wrong, [tell me](https://github.com/amy666naik/arzquote/issues/new?template=misread.yml). Those messages are the most useful thing you can send, and you don't need to write any code.
+- **Pick a task.** The [open issues](https://github.com/amy666naik/arzquote/issues) say what is wanted and which files to look in.
+- **First pull request?** [CONTRIBUTING.md](CONTRIBUTING.md) starts from zero.
+
 ## More
 
 - [Design decisions](docs/decisions.md): why it is built this way
 - [Demo script](docs/demo-script.md): five minutes, start to finish
 - One company worked through in full, the Dubai trader: [discovery notes](docs/discovery.md) and [business case and pilot](docs/business-case.md)
 
-Built by [Ameena Naik](https://github.com/amy666naik). MIT licence. Fonts: IBM Plex, under the SIL Open Font License.
+Built by [Ameena Naik](https://github.com/amy666naik). If you work on something like this, [say hello](https://www.linkedin.com/in/ameena-naik-a72580287). MIT licence. Fonts: IBM Plex, under the SIL Open Font License.

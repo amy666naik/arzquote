@@ -29,7 +29,8 @@ def config() -> dict:
 def main() -> None:
     shutil.rmtree(SITE, ignore_errors=True)
     shutil.copytree(ROOT / "static", SITE / "static")
-    shutil.copy(ROOT / "docs" / "desk.png", SITE)
+    for picture in ("desk.png", "card.png"):
+        shutil.copy(ROOT / "docs" / picture, SITE)
     app = [ROOT / "app.py", ROOT / "static" / "logo.svg", *(p for p in (ROOT / "arzquote").glob("*.py") if p.name not in LEFT_OUT),
            *(ROOT / "data").glob("*/*.json"), *(ROOT / "evals" / "results").glob("*/*.json")]
     with zipfile.ZipFile(SITE / "arzquote.zip", "w", zipfile.ZIP_DEFLATED, compresslevel=9) as out:

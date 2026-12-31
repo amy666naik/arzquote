@@ -1,9 +1,12 @@
+import shutil
 from decimal import Decimal as D
 
 import pytest
 
-from arzquote import business
+from arzquote import business, catalog
 from arzquote.extract_llm import prompt, schema
+from arzquote.pipeline import make_draft
+from evals import report, run
 
 from .conftest import MONDAY
 
@@ -41,3 +44,19 @@ def test_the_model_hears_the_customers_own_words():
     assert "emirate" in fields and "trn" in fields and "zone" not in fields
     system = prompt("hello", MONDAY)[0]["content"]
     assert "a building-materials trader in Dubai" in system and "{" not in system
+
+
+def test_a_new_company_needs_only_its_three_files(tmp_path, monkeypatch):
+    """The README promises it. The score tables have to survive a company that has no messages with answers yet."""
+    before = report.tables()
+    shutil.copytree(business.DATA, tmp_path / "data")
+    (tmp_path / "data" / "a-new-one").mkdir()
+    for name in ("business.json", "catalog.json", "places.json"):
+        shutil.copy(business.DATA / "bengaluru-it" / name, tmp_path / "data" / "a-new-one")
+    for module in (business, catalog, report, run):
+        monkeypatch.setattr(module, "DATA", tmp_path / "data")
+    assert "a-new-one" in business.every()
+    assert make_draft("10 laser printers to Chennai", MONDAY, business="a-new-one").totals
+    assert report.tables() == before
+    with pytest.raises(SystemExit, match="nothing to score yet"):
+        run.load("test", "a-new-one")

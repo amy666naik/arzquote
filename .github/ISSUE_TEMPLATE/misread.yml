@@ -1,0 +1,45 @@
+name: It read a message wrong
+description: Paste the message and say what it should have understood. No code needed.
+title: "Misread: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is the most useful thing you can send. Please make the message up, or change the names and numbers in a real one. Don't post anyone's phone number, address or tax number.
+  - type: textarea
+    id: message
+    attributes:
+      label: The message
+      description: Exactly as you typed it, typos and all.
+      placeholder: bhaiya pachaas wireless keyboard aur bees headset chahiye, Whitefield me
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should it have understood?
+      placeholder: 50 wireless keyboards and 20 headsets, delivered to Bengaluru
+    validations:
+      required: true
+  - type: textarea
+    id: got
+    attributes:
+      label: What did it say instead?
+      description: A screenshot is fine.
+  - type: dropdown
+    id: company
+    attributes:
+      label: Which example company?
+      options:
+        - IT supplies, Bengaluru
+        - Building materials, Dubai
+        - One I added
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did you try it?
+      options:
+        - The browser demo
+        - On my computer, without a model
+        - On my computer, with a model

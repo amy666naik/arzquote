@@ -45,6 +45,12 @@ def test_credit_is_blocked_until_a_manager_ticks_the_box():
     assert "Approved by Sana" in headers(app)
 
 
+def test_an_empty_message_gets_a_hint_and_no_draft():
+    app = AppTest.from_file(APP, default_timeout=30).run()
+    button(app, "Draft the quote").click().run()
+    assert app.info[0].value.startswith("Paste a message first") and "Quote" in headers(app)
+
+
 def test_every_example_opens():
     for customer in every():
         for example in load(customer).samples:

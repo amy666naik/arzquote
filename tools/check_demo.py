@@ -26,6 +26,16 @@ def settle(page: Page) -> None:
     expect(page.locator('[data-test-script-state="notRunning"]').first).to_be_attached(timeout=60_000)
 
 
+def type_and_click_once(page: Page) -> None:
+    """People paste their own message and go straight for the button. One click has to be enough."""
+    page.get_by_role("textbox", name="Message", exact=True).press_sequentially(
+        "bhaiya pachaas wireless keyboard aur bees headset chahiye, Whitefield me. payment 30 din credit")
+    page.get_by_role("button", name="Draft the quote").click()
+    expect(page.get_by_text("88,464.60").first).to_be_visible(timeout=30_000)
+    settle(page)
+    print("A typed message: 88,464.60")
+
+
 def pick(page: Page, label: str, option: str) -> None:
     page.get_by_role("combobox", name=label).click()
     page.get_by_role("option", name=option).click()
@@ -36,8 +46,9 @@ def visit(page: Page, address: str) -> None:
     page.goto(address)
     expect(page.get_by_role("button", name="Draft the quote")).to_be_visible(timeout=180_000)
     expect(page.locator("#start")).to_have_count(0)
+    type_and_click_once(page)
     for n, (company, example, total) in enumerate(QUOTES):
-        if n and company != QUOTES[n - 1][0]:
+        if n == 0 or company != QUOTES[n - 1][0]:
             pick(page, "Example company", company)
         pick(page, "Start from an example", example)
         clicked = time.monotonic()
@@ -49,7 +60,7 @@ def visit(page: Page, address: str) -> None:
     page.get_by_role("textbox", name="Your name").fill("Test")
     page.get_by_role("button", name="Approve reply").click()
     expect(page.get_by_text("Approved by Test")).to_be_visible(timeout=30_000)
-    for name, words in (("Log", "3 drafts, 1 approved"), ("Accuracy", "Messy messages"), ("Business case", "Hours saved a month")):
+    for name, words in (("Log", "4 drafts, 1 approved"), ("Accuracy", "Messy messages"), ("Business case", "Hours saved a month")):
         page.get_by_role("link", name=name).click()
         expect(page.get_by_text(words).first).to_be_visible(timeout=30_000)
         page.screenshot(path=SHOTS / f"{name}.png")
