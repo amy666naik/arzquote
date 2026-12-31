@@ -46,6 +46,20 @@ def model_reads() -> dict[str, int]:
     return {}
 
 
+@st.cache_resource(show_spinner=False)
+def warm_up() -> bool:
+    """The first quote in a browser is slow. Do that work behind the loading screen, so the visitor's own first quote is quick."""
+    import pandas  # noqa: F401
+    import pyarrow  # noqa: F401
+    for key in business.every():
+        with business.use(key):
+            draft = make_draft(next(iter(business.load(key).samples.values())), business=key)
+            slip.render(draft, 0)
+            einvoice.buyer_fields(draft.inquiry)
+    store.recent(1)
+    return True
+
+
 def utc_day() -> str:
     return datetime.now(UTC).date().isoformat()
 
@@ -268,6 +282,8 @@ def business_case() -> None:
                  "even with no time saved. A pilot has to show whether that happens, so it is not counted above.")
 
 
+if DEMO:
+    warm_up()
 st.navigation([st.Page(desk, title="Desk", icon=":material/chat:", default=True), st.Page(log, title="Log", icon=":material/list_alt:"),
                st.Page(accuracy, title="Accuracy", icon=":material/fact_check:"), st.Page(business_case, title="Business case", icon=":material/calculate:")],
               position="top").run()

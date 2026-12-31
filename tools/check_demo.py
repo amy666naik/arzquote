@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 import threading
+import time
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -39,10 +40,12 @@ def visit(page: Page, address: str) -> None:
         if n and company != QUOTES[n - 1][0]:
             pick(page, "Example company", company)
         pick(page, "Start from an example", example)
+        clicked = time.monotonic()
         page.get_by_role("button", name="Draft the quote").click()
         expect(page.get_by_text(total).first).to_be_visible(timeout=30_000)
+        took = time.monotonic() - clicked
         page.screenshot(path=SHOTS / f"{n + 1}.png")
-        print(f"{example}: {total}")
+        print(f"{example}: {total} in {took:.1f} seconds")
     page.get_by_role("textbox", name="Your name").fill("Test")
     page.get_by_role("button", name="Approve reply").click()
     expect(page.get_by_text("Approved by Test")).to_be_visible(timeout=30_000)
